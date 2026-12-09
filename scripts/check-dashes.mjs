@@ -61,7 +61,10 @@ for (const f of files) {
     if (ALLOW.has(norm) || isGenerated(norm) || SKIP_EXT.some((x) => norm.toLowerCase().endsWith(x))) continue;
   }
   let text;
-  try { text = readFileSync(args.length ? resolve(f) : join(ROOT, f), 'utf8'); } catch { continue; }
+  try { text = readFileSync(args.length ? resolve(f) : join(ROOT, f), 'utf8'); } catch (e) {
+    if (args.length) { console.error('읽을 수 없음: ' + f + ' (' + e.code + ')'); process.exit(2); }
+    continue;
+  }
   const isSelf = norm === SELF || norm.endsWith('/' + SELF);
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
