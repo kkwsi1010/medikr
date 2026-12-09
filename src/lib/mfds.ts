@@ -114,7 +114,7 @@ async function fetchApi<T>(
     const raw: unknown = data.body?.items;
     const totalCount = data.body?.totalCount ?? 0;
     if (Array.isArray(raw)) return { items: raw as T[], totalCount, ok: true };
-    if (raw == null || raw === '' || Number(totalCount) === 0) return { items: [], totalCount, ok: true };
+    if (Number(totalCount) === 0) return { items: [], totalCount, ok: true };
     console.warn(`[mfds] items 모양 이상: ${service}/${endpoint}`);
     return { items: [], totalCount: 0, ok: false };
   } catch (err) {
