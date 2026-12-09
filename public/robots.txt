@@ -13,6 +13,27 @@ Allow: /
 User-agent: Yeti
 Allow: /
 
+# SEO 분석 도구 봇 (차단)
+# 검색 방문을 보내 주지 않고 요청만 많이 보내는 수집 봇.
+# 검색엔진(Google, Naver, Bing, Daum)과 AdSense 봇은 건드리지 않는다.
+# Semrush 계열: https://www.semrush.com/bot/
+User-agent: SemrushBot
+User-agent: SemrushBot-BA
+User-agent: SemrushBot-SI
+User-agent: SemrushBot-SWA
+User-agent: SemrushBot-OCOB
+User-agent: SemrushBot-FT
+User-agent: SemrushBot-ESI
+User-agent: SiteAuditBot
+User-agent: SplitSignalBot
+User-agent: RyteBot
+Disallow: /
+
+# Ahrefs 계열: https://ahrefs.com/robot
+User-agent: AhrefsBot
+User-agent: AhrefsSiteAudit
+Disallow: /
+
 # ─── AI 학습용 봇 (차단) ──────────────────────────
 # OpenAI GPT 학습
 User-agent: GPTBot
