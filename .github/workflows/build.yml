@@ -72,13 +72,19 @@ jobs:
           PUBLIC_CACHE_VERSION: ${{ github.sha }}
         run: npm run build
 
+      # 이 저장소는 공개라 아티팩트를 GitHub 로그인한 사람이면 받을 수 있다.
+      # _worker.js 번들에는 vite define 으로 식약처 인증키가 그대로 박히므로 올리지 않는다.
+      # 이 아티팩트를 내려받아 쓰는 다른 잡은 없다(되살림, 자동수정은 재빌드한다).
       - name: Upload build artifact (backup, optional)
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v7
         with:
           name: dist
-          path: dist/
+          path: |
+            dist/
+            !dist/_worker.js
+            !dist/_worker.js/**
           retention-days: 7
           if-no-files-found: ignore
 
