@@ -22,13 +22,13 @@ function byId(result) {
   return Object.fromEntries(result.calls.map((c) => [c.id, c]));
 }
 
-test('T-S2 한 바퀴: 호출 수 28, 출력과 파일 어디에도 열쇠 꼴과 serviceKey 가 없다', async () => {
+test('T-S2 한 바퀴: 호출 수 30, 출력과 파일 어디에도 열쇠 꼴과 serviceKey 가 없다', async () => {
   const record = [];
   const r = await go({ fetch: makeFetch({ record }) });
   assert.equal(r.code, 0);
-  assert.equal(r.result.callCount, 28);
+  assert.equal(r.result.callCount, 30);
   assert.ok(r.result.callCount <= CALL_CAP);
-  assert.equal(record.length, 28);
+  assert.equal(record.length, 30);
   // 시험이 뜻이 있으려면 실제 요청에는 열쇠와 중계 비밀 값이 실려야 한다
   assert.ok(record[0].url.includes('serviceKey='));
   assert.equal(record[0].headers['x-relay-secret'], FAKE_SECRET);
@@ -253,7 +253,7 @@ test('5xx 는 한 번 다시 부르고(다시 부른 것도 셈) 본문에 열�
   const r = await go({ fetch: f });
   assert.equal(byId(r.result).P0.attempts, 2);
   assert.equal(byId(r.result).P0.outcome, 'ok');
-  assert.equal(r.result.callCount, 29);
+  assert.equal(r.result.callCount, 31);
 });
 
 test('5xx 본문에 열쇠가 섞이면 다시 부르지 않고 keyEcho 로 멈춘다', async () => {
@@ -313,7 +313,7 @@ test('전체 시간 상한: 남은 호출을 건너뛰고 받은 것까지 결�
   assert.equal(r.code, 0);
   assert.equal(r.result.timeLimitHit, true);
   assert.ok(r.result.calls.some((c) => c.skipped === 'time'));
-  assert.ok(r.result.callCount < 28);
+  assert.ok(r.result.callCount < 30);
   assert.equal(existsSync(join(r.outDir, 'probe-result.json')), true);
   assert.ok(r.result.hints.some((h) => h.id === '시간'));
 });
@@ -321,7 +321,7 @@ test('전체 시간 상한: 남은 호출을 건너뛰고 받은 것까지 결�
 test('호출 수 상한', async () => {
   const r = await go({ fetch: makeFetch(), callCap: 5 });
   assert.equal(r.result.callCount, 5);
-  assert.equal(r.result.calls.filter((c) => c.skipped === 'cap').length, 28 - 5);
+  assert.equal(r.result.calls.filter((c) => c.skipped === 'cap').length, 30 - 5);
 });
 
 test('설정 검사: 비었거나 형식이 틀리면 주소를 만들기 전에 끝(종료 코드 4)하고 열쇠를 찍지 않는다', async () => {

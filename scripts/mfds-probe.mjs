@@ -644,6 +644,10 @@ const DUR_STEPS = [
   ['D8', 'getMdctnPdAtentInfoList03', { numOfRows: 1 }],
   ['D9', 'getEfcyDplctInfoList03', { numOfRows: 1 }],
   ['D10', 'getSeobangjeongPartitnAtentInfoList03', { numOfRows: 1 }],
+  // 병용금기가 없는 품목과 있는 품목 하나씩. 0건일 때의 resultCode 와 totalCount 를 본다
+  // (사이트의 병용금기 조회가 '없음'과 '실패'를 가르는 기준을 확인하는 용도).
+  ['D11', 'getUsjntTabooInfoList03', { numOfRows: 1, itemSeq: '196900027' }],
+  ['D12', 'getUsjntTabooInfoList03', { numOfRows: 1, itemSeq: '197500541' }],
 ];
 
 function hp(id, svc, op, params, extra = {}) {
