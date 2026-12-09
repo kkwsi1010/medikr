@@ -78,7 +78,8 @@ type ApiResponse<T> = {
 async function fetchApi<T>(
   service: string,
   endpoint: string,
-  params: Record<string, string> = {}
+  params: Record<string, string> = {},
+  timeoutMs = 0
 ): Promise<{ items: T[]; totalCount: number; ok: boolean }> {
   if (!HAS_KEY) {
     return { items: [], totalCount: 0, ok: false };
@@ -91,8 +92,11 @@ async function fetchApi<T>(
     ...params,
   });
   const url = `${BASE}/${service}/${endpoint}?${query.toString()}`;
+  // timeoutMs 가 0 보다 크면 그 시간 안에 응답(본문 포함)이 끝나지 않을 때 호출을 끊고 실패로 본다.
+  const ctl = timeoutMs > 0 ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), timeoutMs) : null;
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, ctl ? { signal: ctl.signal } : undefined);
     if (!res.ok) {
       console.warn(`[mfds] HTTP ${res.status}: ${service}/${endpoint}`);
       return { items: [], totalCount: 0, ok: false };
@@ -105,14 +109,19 @@ async function fetchApi<T>(
       );
       return { items: [], totalCount: 0, ok: false };
     }
-    return {
-      items: data.body?.items ?? [],
-      totalCount: data.body?.totalCount ?? 0,
-      ok: true,
-    };
+    // 결과가 0건일 때 items 를 빼거나 빈 문자열 등 배열이 아닌 값으로 주는 경우를 걸러 낸다.
+    // 배열이 아닌 값은 0건일 때만 빈 목록으로 보고, 건수가 있는데 배열이 아니면 실패로 본다.
+    const raw: unknown = data.body?.items;
+    const totalCount = data.body?.totalCount ?? 0;
+    if (Array.isArray(raw)) return { items: raw as T[], totalCount, ok: true };
+    if (raw == null || raw === '' || Number(totalCount) === 0) return { items: [], totalCount, ok: true };
+    console.warn(`[mfds] items 모양 이상: ${service}/${endpoint}`);
+    return { items: [], totalCount: 0, ok: false };
   } catch (err) {
     console.warn(`[mfds] fetch failed for ${service}/${endpoint}:`, (err as Error).message);
     return { items: [], totalCount: 0, ok: false };
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
@@ -158,11 +167,13 @@ export type DurResult = { ok: boolean; taboos: DurTaboo[] };
 // 성공한 결과만 담는다. 실패를 담으면 식약처가 살아난 뒤에도 같은 격리(isolate)가
 // 살아 있는 동안 계속 빈 목록이 나간다. 크기는 상한을 둬서 끝없이 커지지 않게 한다.
 const DUR_CACHE_MAX = 2000;
+// 식약처가 응답을 안 줄 때 무한정 기다리지 않고 실패(503)로 보내기 위한 제한 시간.
+const DUR_TIMEOUT_MS = 8000;
 const _durCache = new Map<string, DurTaboo[]>();
 export async function getDurResult(itemSeq: string): Promise<DurResult> {
   const hit = _durCache.get(itemSeq);
   if (hit) return { ok: true, taboos: hit };
-  const r = await fetchApi<DurTaboo>('DURPrdlstInfoService03', 'getUsjntTabooInfoList03', { itemSeq });
+  const r = await fetchApi<DurTaboo>('DURPrdlstInfoService03', 'getUsjntTabooInfoList03', { itemSeq }, DUR_TIMEOUT_MS);
   if (!r.ok) return { ok: false, taboos: [] };
   if (_durCache.size >= DUR_CACHE_MAX) {
     const oldest = _durCache.keys().next().value;
