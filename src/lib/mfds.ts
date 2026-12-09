@@ -110,10 +110,10 @@ async function fetchApi<T>(
       return { items: [], totalCount: 0, ok: false };
     }
     // 결과가 0건일 때 items 를 빼거나 빈 문자열 등 배열이 아닌 값으로 주는 경우를 걸러 낸다.
-    // 배열이 아닌 값은 0건일 때만 빈 목록으로 보고, 건수가 있는데 배열이 아니면 실패로 본다.
+    // 빈 배열이나 배열이 아닌 값은 0건일 때만 빈 목록으로 보고, 건수가 있는데 비어 있거나 배열이 아니면 실패로 본다.
     const raw: unknown = data.body?.items;
     const totalCount = data.body?.totalCount ?? 0;
-    if (Array.isArray(raw)) return { items: raw as T[], totalCount, ok: true };
+    if (Array.isArray(raw) && (raw.length > 0 || Number(totalCount) === 0)) return { items: raw as T[], totalCount, ok: true };
     if (Number(totalCount) === 0) return { items: [], totalCount, ok: true };
     console.warn(`[mfds] items 모양 이상: ${service}/${endpoint}`);
     return { items: [], totalCount: 0, ok: false };
