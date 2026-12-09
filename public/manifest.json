@@ -1,5 +1,5 @@
 {
-  "name": "medikr — 의약품 정보",
+  "name": "medikr 의약품 정보",
   "short_name": "medikr",
   "description": "식약처 공식 데이터 기반 의약품 정보 검색. 처방분석·부작용 역검색·임부안전 도구.",
   "start_url": "/",

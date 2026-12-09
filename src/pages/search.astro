@@ -77,12 +77,12 @@ const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
         const slice = filtered.slice(0, visible);
         ul.innerHTML = slice.map(function(d) {
           return '<li><a href="/drug/' + d.itemSeq + '">' + d.itemName + '</a>'
-            + '<span class="entp"> — ' + d.entpName + '</span>'
+            + '<span class="entp">' + d.entpName + '</span>'
             + (d.ingredient ? '<div class="ing">성분: ' + d.ingredient + '</div>' : '')
             + '</li>';
         }).join('');
         if (filtered.length > visible) {
-          moreEl.textContent = '외 ' + (filtered.length - visible).toLocaleString() + '개 — 스크롤하면 더 표시';
+          moreEl.textContent = '외 ' + (filtered.length - visible).toLocaleString() + '개가 더 있습니다. 아래로 스크롤해 주세요.';
           moreEl.hidden = false;
         } else if (filtered.length > PER) {
           moreEl.textContent = '총 ' + filtered.length.toLocaleString() + '개 표시 완료';

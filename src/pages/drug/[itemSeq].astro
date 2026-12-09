@@ -122,6 +122,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=86400
 // 사진 없는 약(주사제, 연고, 원료 등 낱알식별에 없는 제형)마다
 // 헛된 요청이 한 건씩 나가고 JS 를 끄면 깨진 이미지가 떴다.
 const imageSrc = drug.itemImage || pill?.ITEM_IMAGE;
+const pillColor = pill ? [pill.COLOR_CLASS1, pill.COLOR_CLASS2].filter(Boolean).join(', ') : '';
 // 식약처 텍스트 정리 — \n\n+ → \n (빈 줄 제거), \xa0 → 공백, trim
 function compact(text: string): string {
   return text
@@ -204,8 +205,8 @@ const articleJsonLd = {
       <section>
         <h3>외형 정보</h3>
         <dl>
-          <dt>모양</dt><dd>{pill.DRUG_SHAPE || '—'}</dd>
-          <dt>색상</dt><dd>{[pill.COLOR_CLASS1, pill.COLOR_CLASS2].filter(Boolean).join(', ') || '—'}</dd>
+          {pill.DRUG_SHAPE && (<><dt>모양</dt><dd>{pill.DRUG_SHAPE}</dd></>)}
+          {pillColor && (<><dt>색상</dt><dd>{pillColor}</dd></>)}
           {(pill.PRINT_FRONT || pill.PRINT_BACK) && (
             <>
               <dt>식별표기</dt>
@@ -281,7 +282,8 @@ const articleJsonLd = {
               if (t.content) {
                 var span = document.createElement('span');
                 span.style.color = 'var(--text-muted)';
-                span.textContent = ' \u2014 ' + t.content;
+                span.style.display = 'block';
+                span.textContent = t.content;
                 li.appendChild(span);
               }
               ul.appendChild(li);

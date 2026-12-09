@@ -39,7 +39,7 @@ export async function GET(context: APIContext) {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>medikr — 의약품 정보</title>
+    <title>medikr 의약품 정보</title>
     <link>${site}</link>
     <description>식약처 공식 데이터 기반 의약품 정보 검색. 5만+ 의약품 + 무료 통합 API.</description>
     <language>ko-KR</language>
