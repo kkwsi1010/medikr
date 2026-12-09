@@ -7,7 +7,7 @@ const HAS_KEY = Boolean(KEY);
 
 if (!HAS_KEY) {
   console.warn(
-    '[mfds] MFDS_API_KEY not set — API calls return empty data. ' +
+    '[mfds] MFDS_API_KEY not set, API calls return empty data. ' +
     'Set this env var in Cloudflare Pages Settings → Variables and Secrets.'
   );
 }
@@ -247,7 +247,7 @@ export async function fetchAll<T>(
 // (2026-08 실제 사고: 9일 연속 success 로 약 43,229 URL 이 사이트맵에서 사라짐)
 // → 원인을 반드시 stderr 로 남긴다. serviceKey 는 절대 로그에 넣지 않는다.
 function logMfdsFail(service: string, endpoint: string, reason: string): void {
-  console.error(`[mfds] FAIL ${service}/${endpoint} — ${reason}`);
+  console.error(`[mfds] FAIL ${service}/${endpoint}: ${reason}`);
 }
 
 // data.go.kr 게이트웨이 오류는 서비스 응답과 형태가 다르고 HTTP 200 으로도 온다.
@@ -338,7 +338,7 @@ async function fetchApiWithBase<T>(
     lastReason = r.reason;
     if (!r.retryable || attempt === RETRY_MAX) break;
     const waitMs = RETRY_BASE_MS * attempt;
-    console.warn(`[mfds] retry ${attempt}/${RETRY_MAX - 1} ${service}/${endpoint} ${waitMs}ms — ${r.reason}`);
+    console.warn(`[mfds] retry ${attempt}/${RETRY_MAX - 1} ${service}/${endpoint} ${waitMs}ms: ${r.reason}`);
     await new Promise((resolve) => setTimeout(resolve, waitMs));
   }
   logMfdsFail(service, endpoint, lastReason);
@@ -384,7 +384,7 @@ export function fetchAllAgeTaboos(): Promise<DurEntry[]> {
 
 export type GenericProduct = Record<string, string>;
 
-// 화장품 제조판매업 (15020628) — 정정 완료
+// 화장품 제조판매업 (15020628): 정정 완료
 let _cosmeticCache: Promise<GenericProduct[]> | null = null;
 export function fetchAllCosmetics(): Promise<GenericProduct[]> {
   if (_cosmeticCache) return _cosmeticCache;
@@ -394,7 +394,7 @@ export function fetchAllCosmetics(): Promise<GenericProduct[]> {
   return _cosmeticCache;
 }
 
-// 기능성화장품 보고품목 (15095680) — 정정 완료
+// 기능성화장품 보고품목 (15095680): 정정 완료
 let _functionalCosmeticCache: Promise<GenericProduct[]> | null = null;
 export function fetchAllFunctionalCosmetics(): Promise<GenericProduct[]> {
   if (_functionalCosmeticCache) return _functionalCosmeticCache;
@@ -404,7 +404,7 @@ export function fetchAllFunctionalCosmetics(): Promise<GenericProduct[]> {
   return _functionalCosmeticCache;
 }
 
-// 화장품 원료성분정보 (15111774) — 신규
+// 화장품 원료성분정보 (15111774): 신규
 let _cosmeticIngredientCache: Promise<GenericProduct[]> | null = null;
 export function fetchAllCosmeticIngredients(): Promise<GenericProduct[]> {
   if (_cosmeticIngredientCache) return _cosmeticIngredientCache;
@@ -414,7 +414,7 @@ export function fetchAllCosmeticIngredients(): Promise<GenericProduct[]> {
   return _cosmeticIngredientCache;
 }
 
-// 의료기기 (15073906) — 정정 완료
+// 의료기기 (15073906): 정정 완료
 let _mdCache: Promise<GenericProduct[]> | null = null;
 export function fetchAllMedicalDevices(): Promise<GenericProduct[]> {
   if (_mdCache) return _mdCache;
@@ -424,7 +424,7 @@ export function fetchAllMedicalDevices(): Promise<GenericProduct[]> {
   return _mdCache;
 }
 
-// 건강기능식품 (15056760) — 정정 완료
+// 건강기능식품 (15056760): 정정 완료
 let _htfsCache: Promise<GenericProduct[]> | null = null;
 export function fetchAllHealthFunctionalFoods(): Promise<GenericProduct[]> {
   if (_htfsCache) return _htfsCache;
@@ -432,7 +432,7 @@ export function fetchAllHealthFunctionalFoods(): Promise<GenericProduct[]> {
   return _htfsCache;
 }
 
-// 한약(생약) (15076330) — 정정 완료, 다른 base 도메인 (1471057)
+// 한약(생약) (15076330): 정정 완료, 다른 base 도메인 (1471057)
 let _herbalCache: Promise<GenericProduct[]> | null = null;
 export function fetchAllHerbalMedicines(): Promise<GenericProduct[]> {
   if (_herbalCache) return _herbalCache;
@@ -443,7 +443,7 @@ export function fetchAllHerbalMedicines(): Promise<GenericProduct[]> {
   return _herbalCache;
 }
 
-// 의약품 회수·판매중지 (15059114) — 응답 wrapping {item: {...}} unwrap
+// 의약품 회수·판매중지 (15059114): 응답 wrapping {item: {...}} unwrap
 let _drugRecallCache: Promise<GenericProduct[]> | null = null;
 export function fetchAllDrugRecalls(): Promise<GenericProduct[]> {
   if (_drugRecallCache) return _drugRecallCache;
@@ -455,7 +455,7 @@ export function fetchAllDrugRecalls(): Promise<GenericProduct[]> {
   return _drugRecallCache;
 }
 
-// 식품 회수 (15074318, I0490) — 식품안전나라 API (별도 도메인 + 별도 URL 패턴)
+// 식품 회수 (15074318, I0490): 식품안전나라 API (별도 도메인 + 별도 URL 패턴)
 // URL: http://openapi.foodsafetykorea.go.kr/api/{KEY}/I0490/json/{startIdx}/{endIdx}
 // 인증키: 식약처 일반 키와 같은 키 일 수도, 별도 일 수도 (시도 후 확인)
 const FOODSAFETY_BASE = 'http://openapi.foodsafetykorea.go.kr/api';
@@ -499,7 +499,7 @@ export function fetchAllRecalls(): Promise<GenericProduct[]> {
   return _foodRecallCache;
 }
 
-// 식품영양성분DB (15127578) — 정정 완료. endpoint 명 추정 (참고문서 xlsx 확인 후 정정 필요)
+// 식품영양성분DB (15127578): 정정 완료. endpoint 명 추정 (참고문서 xlsx 확인 후 정정 필요)
 let _foodNutritionCache: Promise<GenericProduct[]> | null = null;
 export function fetchAllFoodNutrition(): Promise<GenericProduct[]> {
   if (_foodNutritionCache) return _foodNutritionCache;
@@ -525,7 +525,7 @@ export function prefetchAll(): Promise<PrefetchCache> {
     const pillMap = new Map(pills.map((p) => [p.ITEM_SEQ, p]));
     const permitMap = new Map(permits.map((p) => [p.ITEM_SEQ, p]));
     console.log(
-      `[mfds prefetch] ${drugs.length} e약은요, ${pills.length} 낱알, ${permits.length} 허가 — ${(Date.now() - t0) / 1000}s`
+      `[mfds prefetch] ${drugs.length} e약은요, ${pills.length} 낱알, ${permits.length} 허가, ${(Date.now() - t0) / 1000}s`
     );
     return { drugs, drugMap, pillMap, permitMap };
   })();

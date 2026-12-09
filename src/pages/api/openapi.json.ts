@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { jsonResponse, corsHeaders } from '../../lib/api-cors';
 
-// OpenAPI 3.1 spec — Swagger/Postman/openapi-generator 등에서 import
+// OpenAPI 3.1 spec: Swagger/Postman/openapi-generator 등에서 import
 export const OPTIONS: APIRoute = () => new Response(null, { headers: corsHeaders });
 
 export const GET: APIRoute = async () => {

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { jsonResponse, corsHeaders } from '../../lib/api-cors';
 
-// GET /api/stats.json — medikr 일별 / 누적 방문수
+// GET /api/stats.json: medikr 일별 / 누적 방문수
 // SSR 페이지 방문만 카운트 (API / asset 제외)
 export const prerender = false;
 

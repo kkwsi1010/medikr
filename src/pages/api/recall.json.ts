@@ -3,7 +3,7 @@ import { fetchAllRecalls, fetchAllDrugRecalls } from '../../lib/mfds';
 import { jsonResponse, corsHeaders } from '../../lib/api-cors';
 
 // GET /api/recall.json?type=food|drug|all&limit=50
-// 식품 + 의약품 회수·판매중지 (식약처 공시) — Cloudflare edge 24h 캐시
+// 식품 + 의약품 회수·판매중지 (식약처 공시): Cloudflare edge 24h 캐시
 export const prerender = false;
 
 export const OPTIONS: APIRoute = () => new Response(null, { headers: corsHeaders });

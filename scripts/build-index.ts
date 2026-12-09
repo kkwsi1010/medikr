@@ -1,4 +1,4 @@
-// 빌드 전 색인 생성 — 5만 약 데이터를 prefetchAll() 로 가져와서 정적 JSON 색인 생성
+// 빌드 전 색인 생성: 5만 약 데이터를 prefetchAll() 로 가져와서 정적 JSON 색인 생성
 // SSR 시 약 페이지가 식약처 API 1건만 호출하면서도 같은 성분/분류/제약사 추천 유지
 import fs from 'node:fs';
 import path from 'node:path';
@@ -133,7 +133,7 @@ const { drugs, pills, permits } = collected;
   const actual = { permits: permits.length, drugs: drugs.length, pills: pills.length };
   const short = (Object.keys(MIN) as Array<keyof typeof MIN>).filter((k) => actual[k] < MIN[k]);
   if (short.length > 0) {
-    console.error('[build-index] 중단 — 식약처 데이터가 정상 규모가 아닙니다.');
+    console.error('[build-index] 중단: 식약처 데이터가 정상 규모가 아닙니다.');
     for (const k of short) console.error(`  ${k}: ${actual[k]} (최소 ${MIN[k]})`);
     console.error('  위 [mfds] FAIL 로그에서 원인(키 만료/트래픽 초과 등)을 확인하세요.');
     console.error('  이대로 배포하면 사이트맵과 D1 캐시가 빈 값으로 덮어써집니다.');
@@ -178,7 +178,7 @@ for (const p of permits) {
   };
 }
 
-// 색인 2: ingredient → itemSeq[]  (허가 전체 기준 — 관련약 풍부)
+// 색인 2: ingredient → itemSeq[]  (허가 전체 기준, 관련약 풍부)
 const ingredientIdx: Record<string, string[]> = {};
 // 색인 3: class → itemSeq[]  (낱알 기준)
 const classIdx: Record<string, string[]> = {};

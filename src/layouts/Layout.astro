@@ -6,7 +6,7 @@ interface Props {
 }
 
 const { title, description = '식약처 공식 데이터 기반 의약품 정보 검색', ogImage } = Astro.props;
-// canonical trailing-slash 정규화 — sitemap 이 전부 slash 로 끝나므로 일치시킨다.
+// canonical trailing-slash 정규화: sitemap 이 전부 slash 로 끝나므로 일치시킨다.
 // (정적 페이지는 이미 /about/ 형태, SSR drug 페이지는 /drug/xxx → /drug/xxx/ 로 보정)
 // 확장자 있는 경로(.xml 등)와 루트(/)는 그대로.
 const rawPath = Astro.url.pathname;
@@ -407,7 +407,7 @@ const CF_ANALYTICS_TOKEN = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string |
   </footer>
   <script set:html={`
     (function() {
-      // 1) 페이지뷰 beacon — D1 카운터 +1 (no-cache)
+      // 1) 페이지뷰 beacon: D1 카운터 +1 (no-cache)
       try {
         if (navigator.sendBeacon) {
           navigator.sendBeacon('/api/visit.json');
@@ -416,7 +416,7 @@ const CF_ANALYTICS_TOKEN = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string |
         }
       } catch(e) {}
 
-      // 2) footer 카운터 표시 (1초 후 fetch — beacon 반영 시간)
+      // 2) footer 카운터 표시 (1초 후 fetch, beacon 반영 시간)
       setTimeout(function() {
         fetch('/api/stats.json').then(function(r){ return r.json(); }).then(function(d){
           var t = document.getElementById('stats-today');

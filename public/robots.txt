@@ -87,16 +87,16 @@ Disallow: /
 User-agent: Omgilibot
 Disallow: /
 
-# ─── AI 검색 봇 (허용 — 출처 트래픽 유도) ─────────
-# OpenAI 검색 (ChatGPT Search) — 출처 링크 제공
+# ─── AI 검색 봇 (허용, 출처 트래픽 유도) ─────────
+# OpenAI 검색 (ChatGPT Search): 출처 링크 제공
 User-agent: OAI-SearchBot
 Allow: /
 
-# OpenAI ChatGPT 사용자 도구 — 실시간 검색
+# OpenAI ChatGPT 사용자 도구: 실시간 검색
 User-agent: ChatGPT-User
 Allow: /
 
-# Perplexity 검색 — 답변에 출처 인용
+# Perplexity 검색: 답변에 출처 인용
 User-agent: PerplexityBot
 Allow: /
 

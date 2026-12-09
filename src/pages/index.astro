@@ -41,7 +41,7 @@ function relativeDate(d: string): string {
   return `${Math.floor(days / 365)}년 전`;
 }
 
-// 통계 — prefetchAll() 은 500 약 limit, 실제 5만 약은 build-index.ts 색인 사용
+// 통계: prefetchAll() 은 500 약 limit, 실제 5만 약은 build-index.ts 색인 사용
 const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
 const totalIngredients = Object.keys(ingredientIdxRaw as Record<string, string[]>).length;
 ---

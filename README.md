@@ -15,7 +15,7 @@
 
 - **Astro** (정적 사이트 생성)
 - **Cloudflare Pages** (Free, 자동 배포)
-- **GitHub Actions** cron (예정 — 매일 06:00 KST 데이터 갱신)
+- **GitHub Actions** cron (예정: 매일 06:00 KST 데이터 갱신)
 - **TypeScript** strict mode
 
 ## 환경변수
@@ -64,7 +64,7 @@ npm run build         # dist/ 정적 빌드
 | `PUBLIC_GOOGLE_VERIFY` | 선택 | Search Console 검증 메타 토큰 |
 | `PUBLIC_NAVER_VERIFY` | 선택 | 네이버 Search Advisor 검증 |
 
-## 디버깅 — 빌드 fail 시
+## 디버깅: 빌드 fail 시
 
 1. **`Unauthorized`**: MFDS_API_KEY 환경변수 누락 또는 잘못된 값 → Cloudflare Pages 설정 재확인
 2. **`API not found`**: 엔드포인트 버전이 바뀜 → `src/lib/mfds.ts` 의 v07/v03 수정
@@ -73,8 +73,8 @@ npm run build         # dist/ 정적 빌드
 
 ## 자동화 (GitHub Actions)
 
-- `.github/workflows/build.yml` — push/PR 시 build + Playwright E2E
-- `.github/workflows/cron.yml` — 매일 21:00 UTC (= KST 06:00) 빈 commit 으로 재빌드 트리거
+- `.github/workflows/build.yml`: push/PR 시 build + Playwright E2E
+- `.github/workflows/cron.yml`: 매일 21:00 UTC (= KST 06:00) 빈 commit 으로 재빌드 트리거
 
 ## 라이선스 / 출처
 

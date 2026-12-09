@@ -1,8 +1,8 @@
 import type { APIRoute } from 'astro';
 import { corsHeaders } from '../../lib/api-cors';
 
-// 클라이언트 beacon — 매 페이지뷰 마다 호출 (Layout 의 <script>)
-// no-store 캐시 X — 매 요청 origin 도달 보장
+// 클라이언트 beacon: 매 페이지뷰 마다 호출 (Layout 의 <script>)
+// no-store 캐시 X: 매 요청 origin 도달 보장
 export const prerender = false;
 
 export const OPTIONS: APIRoute = () => new Response(null, { headers: corsHeaders });

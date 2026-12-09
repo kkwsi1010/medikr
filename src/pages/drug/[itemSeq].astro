@@ -15,7 +15,7 @@ if (!itemSeq) return Astro.redirect('/search/', 302);
 const env = (Astro.locals as any).runtime?.env;
 const DB = env?.DB;
 
-// 약 상세 — D1 조회(ms). 식약처 API(3-7s)를 빌드 시 적재한 tb_drug_cache 로 대체.
+// 약 상세: D1 조회(ms). 식약처 API(3-7s)를 빌드 시 적재한 tb_drug_cache 로 대체.
 let row: any = null;
 let dbError = false;
 if (DB) {
@@ -52,7 +52,7 @@ if (!row) {
   };
 }
 
-// JSX 호환 — 기존 drug / pill / permitInfo 형태로 매핑
+// JSX 호환: 기존 drug / pill / permitInfo 형태로 매핑
 const drug = {
   itemSeq, itemName: row.item_name, entpName: row.entp_name ?? '',
   efcyQesitm: row.efcy, useMethodQesitm: row.use_method, atpnWarnQesitm: row.atpn_warn,
@@ -69,9 +69,9 @@ const permitInfo = (row.permit_date || row.spclty || row.ingr_name || row.prmisn
   PRDUCT_PRMISN_NO: row.prmisn_no, ITEM_INGR_NAME: row.ingr_name, ITEM_ENG_NAME: row.eng_name,
 } as any : null;
 
-// 병용금기 (DUR) — 식약처 API 가 느려(3-5s) SSR 을 막으므로 client-side(/api/dur.json)로 분리.
+// 병용금기 (DUR): 식약처 API 가 느려(3-5s) SSR 을 막으므로 client-side(/api/dur.json)로 분리.
 
-// 관련약 — 같은 업체/분류는 D1 인덱스 쿼리, 같은 성분은 색인(seq)+D1 이름
+// 관련약: 같은 업체/분류는 D1 인덱스 쿼리, 같은 성분은 색인(seq)+D1 이름
 const sameEntp: { seq: string; name: string }[] = [];
 const sameClass: { seq: string; name: string }[] = [];
 const sameIngredient: { seq: string; name: string }[] = [];
@@ -123,7 +123,7 @@ Astro.response.headers.set('Cache-Control', 'public, max-age=300, s-maxage=86400
 // 헛된 요청이 한 건씩 나가고 JS 를 끄면 깨진 이미지가 떴다.
 const imageSrc = drug.itemImage || pill?.ITEM_IMAGE;
 const pillColor = pill ? [pill.COLOR_CLASS1, pill.COLOR_CLASS2].filter(Boolean).join(', ') : '';
-// 식약처 텍스트 정리 — \n\n+ → \n (빈 줄 제거), \xa0 → 공백, trim
+// 식약처 텍스트 정리: \n\n+ → \n (빈 줄 제거), \xa0 → 공백, trim
 function compact(text: string): string {
   return text
     .replace(/ /g, ' ')
@@ -132,10 +132,10 @@ function compact(text: string): string {
     .replace(/\n{2,}/g, '\n')
     .trim();
 }
-// 롱테일 검색 매칭 — 약 이름 + 핵심 키워드(효능/용법/부작용)를 앞세우고 효능 본문 이어붙임
+// 롱테일 검색 매칭: 약 이름 + 핵심 키워드(효능/용법/부작용)를 앞세우고 효능 본문 이어붙임
 const metaDesc = `${drug.itemName} 효능·용법·부작용·주의사항. ${drug.efcyQesitm ?? '식약처 공식 의약품 정보'}`.replace(/\s+/g, ' ').slice(0, 160);
 
-// canonical 정규화 — Layout 과 동일하게 trailing slash. sitemap(/drug/xxx/) 과 일치.
+// canonical 정규화: Layout 과 동일하게 trailing slash. sitemap(/drug/xxx/) 과 일치.
 const canonicalUrl = `https://medikr.kr/drug/${itemSeq}/`;
 
 const breadcrumbList = {
@@ -147,7 +147,7 @@ const breadcrumbList = {
     { '@type': 'ListItem', position: 3, name: drug.itemName, item: canonicalUrl },
   ],
 };
-// Article schema — 의약품 정보 페이지 (Drug schema 는 Google 이 Product snippet 처리
+// Article schema: 의약품 정보 페이지 (Drug schema 는 Google 이 Product snippet 처리
 // → offers/review/aggregateRating 필수, medikr 는 판매/리뷰 X → Article 로 변경)
 const articleJsonLd = {
   '@context': 'https://schema.org',

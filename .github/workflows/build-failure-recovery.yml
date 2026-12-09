@@ -27,7 +27,7 @@ jobs:
       RUN_URL: ${{ github.event.workflow_run.html_url }}
       ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
       LABEL: ci-failure
-      TITLE: '빌드 실패 지속 — 식약처 데이터 수집 중단'
+      TITLE: '빌드 실패 지속: 식약처 데이터 수집 중단'
     steps:
       - name: 1차 실패 → 30분 뒤 자동 재실행
         if: github.event.workflow_run.run_attempt == 1
@@ -58,10 +58,10 @@ jobs:
 
           1. 로그에서 `[mfds] FAIL` 줄의 오류 코드를 본다
           2. 코드 의미
-             - `code=22` 트래픽 초과 — 일일 호출한도. 다음 날 자동 회복
-             - `code=30` 등록되지 않은 서비스키 — 키 값이 틀림
-             - `code=31` 기한 만료 — data.go.kr 에서 활용기간 연장 필요
-             - `code=32` 등록되지 않은 IP — 활용신청에 IP 제한이 걸림
+             - `code=22` 트래픽 초과: 일일 호출한도. 다음 날 자동 회복
+             - `code=30` 등록되지 않은 서비스키: 키 값이 틀림
+             - `code=31` 기한 만료: data.go.kr 에서 활용기간 연장 필요
+             - `code=32` 등록되지 않은 IP: 활용신청에 IP 제한이 걸림
           3. data.go.kr 마이페이지 → 활용신청 현황에서 4개 서비스 상태 확인
              - DrbEasyDrugInfoService
              - DrugPrdtPrmsnInfoService07

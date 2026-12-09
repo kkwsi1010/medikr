@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { getDurResult } from '../../../lib/mfds';
 import { jsonResponse, corsHeaders } from '../../../lib/api-cors';
 
-// SSR endpoint — 매 요청 식약처 API 호출 + 24h 캐시
+// SSR endpoint: 매 요청 식약처 API 호출 + 24h 캐시
 export const prerender = false;
 
 export const OPTIONS: APIRoute = () => new Response(null, { headers: corsHeaders });

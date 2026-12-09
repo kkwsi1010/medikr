@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { getEasyDrug, getPillIdent, getDrugPermit } from '../../../lib/mfds';
 import { jsonResponse, corsHeaders } from '../../../lib/api-cors';
 
-// SSR endpoint — 매 요청 식약처 API 호출 + 24h 캐시
+// SSR endpoint: 매 요청 식약처 API 호출 + 24h 캐시
 // (prerender 안 함: 5만 약 prerender 시 빌드 timeout)
 export const prerender = false;
 

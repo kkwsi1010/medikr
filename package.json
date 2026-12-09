@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.0.1",
   "private": true,
-  "description": "medikr.kr — 식약처 공식 데이터 기반 의약품 정보",
+  "description": "medikr.kr: 식약처 공식 데이터 기반 의약품 정보",
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",

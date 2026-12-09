@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { getDurResult } from '../../lib/mfds';
 import { jsonResponse, corsHeaders } from '../../lib/api-cors';
 
-// GET /api/dur.json?seq=195700020 — 병용금기(DUR). drug 페이지가 client-side 로 호출
+// GET /api/dur.json?seq=195700020: 병용금기(DUR). drug 페이지가 client-side 로 호출
 // (식약처 DUR API 가 느려 SSR 을 막지 않도록 분리)
 export const prerender = false;
 

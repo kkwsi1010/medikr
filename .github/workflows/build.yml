@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    # 매일 06:00 KST (21:00 UTC) — 식약처 데이터 갱신 + D1 seed 재적재 + 배포.
+    # 매일 06:00 KST (21:00 UTC): 식약처 데이터 갱신 + D1 seed 재적재 + 배포.
     # (cron.yml 의 빈커밋은 GITHUB_TOKEN push 라 이 workflow 를 트리거 못 해서 직접 schedule)
     - cron: '0 21 * * *'
   workflow_dispatch:
@@ -64,7 +64,7 @@ jobs:
           PUBLIC_NAVER_VERIFY: ${{ vars.PUBLIC_NAVER_VERIFY }}
           PUBLIC_WEB3FORMS_KEY: ${{ vars.PUBLIC_WEB3FORMS_KEY }}
           PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.PUBLIC_CF_ANALYTICS_TOKEN }}
-          # 광고 네트워크 — Repo Variables 에 값 넣으면 자동 반영, 없으면 렌더 안 함
+          # 광고 네트워크: Repo Variables 에 값 넣으면 자동 반영, 없으면 렌더 안 함
           PUBLIC_ADFIT_UNIT: ${{ vars.PUBLIC_ADFIT_UNIT }}
           PUBLIC_COUPANG_ID: ${{ vars.PUBLIC_COUPANG_ID }}
           PUBLIC_COUPANG_TRACKING: ${{ vars.PUBLIC_COUPANG_TRACKING }}
@@ -88,7 +88,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      - name: Apply D1 migrations (idempotent — CREATE IF NOT EXISTS)
+      - name: Apply D1 migrations (idempotent, CREATE IF NOT EXISTS)
         if: github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v4
         continue-on-error: true
@@ -178,7 +178,7 @@ jobs:
           # 한글 commit message → CF API Invalid UTF-8 회피: SHA + dirty 만 전달
           command: pages deploy dist --project-name=medikr --branch=main --commit-message="${{ github.sha }}"
 
-      - name: IndexNow — 네이버/Bing 색인 알림 (주요 URL + 최근 허가약)
+      - name: IndexNow, 네이버/Bing 색인 알림 (주요 URL + 최근 허가약)
         if: github.ref == 'refs/heads/main'
         continue-on-error: true
         run: |
