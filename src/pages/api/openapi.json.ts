@@ -59,7 +59,7 @@ export const GET: APIRoute = async () => {
       '/api/search.json': {
         get: {
           summary: '약 검색',
-          description: '약 이름 / 제약사 partial match (5만 약 색인)',
+          description: '약 이름 / 제약사 partial match (허가 의약품 4만여 건 색인)',
           parameters: [
             { name: 'q', in: 'query', required: true, schema: { type: 'string', minLength: 2, example: '타이레놀' } },
             { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
@@ -75,7 +75,7 @@ export const GET: APIRoute = async () => {
       '/api/recent.json': {
         get: {
           summary: '최근 허가 의약품',
-          description: '5만 약 기준 ITEM_PERMIT_DATE desc top 100',
+          description: '허가 의약품 4만여 건 기준 ITEM_PERMIT_DATE desc top 100',
           parameters: [
             { name: 'limit', in: 'query', schema: { type: 'integer', default: 20, maximum: 100 } },
           ],
@@ -106,7 +106,7 @@ export const GET: APIRoute = async () => {
       '/api/drug-index.json': {
         get: {
           summary: '약 검색 색인 (bulk download)',
-          description: 'e약은요 4,757건 약 list (검색 자동완성용, ~1MB)',
+          description: 'e약은요 약 4,700건 약 list (검색 자동완성용, 약 400KB)',
           responses: {
             '200': {
               description: '전체 약 list',
