@@ -72,7 +72,7 @@ const endpoints = [
   },
   {
     path: '/api/drug-index.json',
-    desc: '약 검색 색인 (e약은요 4,757건 — bulk download 용, 1MB)',
+    desc: '약 검색 색인(e약은요 약 4,700건, 한 번에 내려받기용, 약 400KB)',
     example: '/api/drug-index.json',
     response: `[{"s":"195700020","n":"활명수","e":"동화약품(주)"}, ...]`,
   },
@@ -90,7 +90,7 @@ const endpoints = [
       <li>인증키 <strong>불필요</strong></li>
       <li>CORS <strong>전체 허용</strong> (모든 도메인)</li>
       <li>Cloudflare edge cache <strong>24h</strong></li>
-      <li>무료 / 무제한 (Fair use)</li>
+      <li>무료(Fair use, 아래 이용 조건 참고)</li>
       <li>OpenAPI 3.1 spec + Swagger UI</li>
     </ul>
     <div class="api-cta">
@@ -137,7 +137,7 @@ for d in r.json()['results']:
     <h2>이용 조건 (Fair use)</h2>
     <ul>
       <li>인증키 없이 자유 사용</li>
-      <li>edge cache 가 식약처 API 보호 — 정상 사용 시 rate limit 없음</li>
+      <li>Cloudflare edge cache 가 식약처 API 호출을 줄입니다.</li>
       <li>출처 표시 권장: <code>data from medikr.kr (식약처 OpenAPI)</code></li>
       <li>의료 결정 책임은 사용자에게. medikr.kr 는 데이터 정확성 보장하지 않음 (식약처 공시 그대로)</li>
       <li>남용 (분당 1000+ 호출 등) 시 IP 차단 가능</li>
@@ -150,7 +150,7 @@ for d in r.json()['results']:
       <thead><tr><th>항목</th><th>식약처 직접</th><th>medikr API</th></tr></thead>
       <tbody>
         <tr><td>인증키 발급</td><td>data.go.kr 가입 + 신청</td><td>불필요</td></tr>
-        <tr><td>Rate limit</td><td>일 1,000 (무료)</td><td>Cloudflare edge cache 로 사실상 무제한</td></tr>
+        <tr><td>Rate limit</td><td>개발계정 하루 10,000건</td><td>과도한 호출은 차단할 수 있음</td></tr>
         <tr><td>응답 schema</td><td>API 마다 camelCase / SNAKE_CASE 혼재</td><td>통일된 camelCase</td></tr>
         <tr><td>여러 API join</td><td>본인이 직접 (e약은요 + 낱알 + 허가)</td><td>1번 호출로 통합 응답</td></tr>
         <tr><td>CORS</td><td>일부 endpoint 미지원</td><td>전체 허용</td></tr>
