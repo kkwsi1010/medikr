@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import AdSlot from '../../components/AdSlot.astro';
 
 const endpoints = [
   {
@@ -100,8 +99,6 @@ const endpoints = [
     </div>
   </header>
 
-  <AdSlot slot="9000000010" format="auto" />
-
   <section>
     <h2>Endpoints</h2>
     {endpoints.map((e) => (
@@ -135,8 +132,6 @@ for d in r.json()['results']:
     <h3>cURL</h3>
     <pre><code>{`curl 'https://medikr.kr/api/recent.json?limit=3'`}</code></pre>
   </section>
-
-  <AdSlot slot="9000000011" format="auto" />
 
   <section>
     <h2>이용 조건 (Fair use)</h2>

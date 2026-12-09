@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import AdSlot from '../components/AdSlot.astro';
 import drugNamesRaw from '../data/drug-names.json';
 import sampleRaw from '../data/prefetch-sample.json';
 
@@ -28,8 +27,6 @@ const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
   <div class="search-bar">
     <input type="search" id="q" placeholder="예: 타이레놀, 동화약품, 아세트아미노펜" autocomplete="off" />
   </div>
-
-  <AdSlot slot="9012345678" format="auto" />
 
   <div id="quick" class="quick-results" hidden></div>
   <ul id="results" class="drug-list"></ul>

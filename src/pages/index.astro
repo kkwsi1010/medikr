@@ -1,6 +1,5 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import AdSlot from '../components/AdSlot.astro';
 import FreshBadge from '../components/FreshBadge.astro';
 import TrustBox from '../components/TrustBox.astro';
 import recentPermitsRaw from '../data/recent-permits.json';
@@ -66,8 +65,6 @@ const totalIngredients = Object.keys(ingredientIdxRaw as Record<string, string[]
     </div>
     <FreshBadge />
   </section>
-
-  <AdSlot slot="9123450001" format="auto" />
 
   <section class="content-section">
     <div class="section-head">

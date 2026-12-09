@@ -3,8 +3,6 @@
 export const prerender = false;
 
 import Layout from '../../layouts/Layout.astro';
-import AdSlot from '../../components/AdSlot.astro';
-import CoupangSlot from '../../components/CoupangSlot.astro';
 import FavoriteButton from '../../components/FavoriteButton.astro';
 import ShareButtons from '../../components/ShareButtons.astro';
 import { getEasyDrug, getPillIdent, getDrugPermit } from '../../lib/mfds';
@@ -202,8 +200,6 @@ const articleJsonLd = {
       <img src={imageSrc} alt={`${drug.itemName} 이미지`} loading="lazy" class="drug-photo" />
     )}
 
-    <AdSlot slot="1234567890" format="auto" />
-
     {pill && (
       <section>
         <h3>외형 정보</h3>
@@ -229,12 +225,8 @@ const articleJsonLd = {
     {drug.atpnQesitm && (<section><h3>주의사항</h3><p>{compact(drug.atpnQesitm)}</p></section>)}
     {drug.intrcQesitm && (<section><h3>상호작용</h3><p>{compact(drug.intrcQesitm)}</p></section>)}
 
-    <AdSlot slot="9223450002" format="auto" />
-
     {drug.seQesitm && (<section><h3>부작용</h3><p>{compact(drug.seQesitm)}</p></section>)}
     {drug.depositMethodQesitm && (<section><h3>보관 방법</h3><p>{compact(drug.depositMethodQesitm)}</p></section>)}
-
-    <AdSlot slot="2345678901" format="auto" />
 
     <section id="taboo-section" style="display:none">
       <h3 id="taboo-title">병용금기</h3>
@@ -360,8 +352,6 @@ const articleJsonLd = {
         )}
       </section>
     )}
-
-    <CoupangSlot />
   </article>
 </Layout>
 
