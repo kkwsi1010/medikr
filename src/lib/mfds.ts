@@ -72,13 +72,16 @@ type ApiResponse<T> = {
   body: { pageNo: number; totalCount: number; numOfRows: number; items: T[] };
 };
 
+// ok 가 false 면 식약처 응답을 못 받은 것이다(키 없음, HTTP 오류, 게이트웨이 오류, 예외).
+// 결과가 진짜 0건인 경우(resultCode 00 에 items 가 비어 있음)는 ok 가 true 다.
+// 기존 호출자는 items 만 쓰므로 동작이 같고, 병용금기처럼 '없음'과 '실패'를 갈라야 하는 곳만 ok 를 본다.
 async function fetchApi<T>(
   service: string,
   endpoint: string,
   params: Record<string, string> = {}
-): Promise<{ items: T[]; totalCount: number }> {
+): Promise<{ items: T[]; totalCount: number; ok: boolean }> {
   if (!HAS_KEY) {
-    return { items: [], totalCount: 0 };
+    return { items: [], totalCount: 0, ok: false };
   }
   const query = new URLSearchParams({
     serviceKey: KEY!,
@@ -92,20 +95,24 @@ async function fetchApi<T>(
     const res = await fetch(url);
     if (!res.ok) {
       console.warn(`[mfds] HTTP ${res.status}: ${service}/${endpoint}`);
-      return { items: [], totalCount: 0 };
+      return { items: [], totalCount: 0, ok: false };
     }
     const data = (await res.json()) as ApiResponse<T>;
     if (data.header?.resultCode !== '00') {
-      console.warn(`[mfds] ${data.header?.resultMsg ?? 'unknown'}: ${service}/${endpoint}`);
-      return { items: [], totalCount: 0 };
+      const gw = gatewayErrorHeader(data);
+      console.warn(
+        `[mfds] ${gw ? `게이트웨이 code=${gw.returnReasonCode} ${gw.errMsg}` : (data.header?.resultMsg ?? 'unknown')}: ${service}/${endpoint}`
+      );
+      return { items: [], totalCount: 0, ok: false };
     }
     return {
       items: data.body?.items ?? [],
       totalCount: data.body?.totalCount ?? 0,
+      ok: true,
     };
   } catch (err) {
     console.warn(`[mfds] fetch failed for ${service}/${endpoint}:`, (err as Error).message);
-    return { items: [], totalCount: 0 };
+    return { items: [], totalCount: 0, ok: false };
   }
 }
 
@@ -145,17 +152,24 @@ export async function getDrugPermit(itemSeq: string): Promise<DrugPermit | null>
   return found ?? null;
 }
 
-const _durCache = new Map<string, Promise<DurTaboo[]>>();
-export async function getDurTaboos(itemSeq: string): Promise<DurTaboo[]> {
-  if (!_durCache.has(itemSeq)) {
-    _durCache.set(
-      itemSeq,
-      fetchApi<DurTaboo>('DURPrdlstInfoService03', 'getUsjntTabooInfoList03', { itemSeq }).then(
-        (r) => r.items
-      )
-    );
+// 병용금기 조회 결과. ok 가 false 면 '없음'이 아니라 '조회 실패'다.
+export type DurResult = { ok: boolean; taboos: DurTaboo[] };
+
+// 성공한 결과만 담는다. 실패를 담으면 식약처가 살아난 뒤에도 같은 격리(isolate)가
+// 살아 있는 동안 계속 빈 목록이 나간다. 크기는 상한을 둬서 끝없이 커지지 않게 한다.
+const DUR_CACHE_MAX = 2000;
+const _durCache = new Map<string, DurTaboo[]>();
+export async function getDurResult(itemSeq: string): Promise<DurResult> {
+  const hit = _durCache.get(itemSeq);
+  if (hit) return { ok: true, taboos: hit };
+  const r = await fetchApi<DurTaboo>('DURPrdlstInfoService03', 'getUsjntTabooInfoList03', { itemSeq });
+  if (!r.ok) return { ok: false, taboos: [] };
+  if (_durCache.size >= DUR_CACHE_MAX) {
+    const oldest = _durCache.keys().next().value;
+    if (oldest !== undefined) _durCache.delete(oldest);
   }
-  return _durCache.get(itemSeq)!;
+  _durCache.set(itemSeq, r.items);
+  return { ok: true, taboos: r.items };
 }
 
 // ─── 빌드 전용 prefetch 캐시 ─────────────────────────────

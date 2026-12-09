@@ -240,33 +240,57 @@ const articleJsonLd = {
       <h3 id="taboo-title">병용금기</h3>
       <ul id="taboo-list"></ul>
       <p id="taboo-more" style="color:var(--text-muted);font-size:13px"></p>
+      <button type="button" id="taboo-retry" style="display:none;margin-top:8px;padding:6px 12px;font-size:13px;cursor:pointer">다시 시도</button>
     </section>
     <script set:html={`
       (function(){
-        fetch('/api/dur.json?seq=${itemSeq}').then(function(r){return r.json();}).then(function(d){
-          var list = (d && d.taboos) || [];
-          if (!list.length) return;
-          var sec = document.getElementById('taboo-section');
-          var ul = document.getElementById('taboo-list');
-          var title = document.getElementById('taboo-title');
-          var more = document.getElementById('taboo-more');
-          title.textContent = '병용금기 (' + list.length + '건)';
-          list.slice(0,10).forEach(function(t){
-            var li = document.createElement('li');
-            var s = document.createElement('strong');
-            s.textContent = t.name || '';
-            li.appendChild(s);
-            if (t.content) {
-              var span = document.createElement('span');
-              span.style.color = 'var(--text-muted)';
-              span.textContent = ' — ' + t.content;
-              li.appendChild(span);
-            }
-            ul.appendChild(li);
+        var sec = document.getElementById('taboo-section');
+        var ul = document.getElementById('taboo-list');
+        var title = document.getElementById('taboo-title');
+        var more = document.getElementById('taboo-more');
+        var retry = document.getElementById('taboo-retry');
+        function load() {
+          fetch('/api/dur.json?seq=${itemSeq}').then(function(r){
+            if (!r.ok) throw new Error('http ' + r.status);
+            return r.json();
+          }).then(function(d){
+            if (!d || !Array.isArray(d.taboos)) throw new Error('bad response');
+            var list = d.taboos;
+            ul.innerHTML = '';
+            more.textContent = '';
+            retry.style.display = 'none';
+            if (!list.length) { sec.style.display = 'none'; return; }
+            title.textContent = '병용금기 (' + list.length + '건)';
+            list.slice(0,10).forEach(function(t){
+              var li = document.createElement('li');
+              var s = document.createElement('strong');
+              s.textContent = t.name || '';
+              li.appendChild(s);
+              if (t.content) {
+                var span = document.createElement('span');
+                span.style.color = 'var(--text-muted)';
+                span.textContent = ' \u2014 ' + t.content;
+                li.appendChild(span);
+              }
+              ul.appendChild(li);
+            });
+            if (list.length > 10) more.textContent = '외 ' + (list.length - 10) + '건';
+            sec.style.display = '';
+          }).catch(function(){
+            // 불러오지 못한 것을 '병용금기 없음'처럼 숨기지 않는다(약의 안전 정보).
+            ul.innerHTML = '';
+            title.textContent = '병용금기';
+            more.textContent = '병용금기 정보를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.';
+            retry.style.display = '';
+            sec.style.display = '';
           });
-          if (list.length > 10) more.textContent = '외 ' + (list.length - 10) + '건';
-          sec.style.display = '';
-        }).catch(function(){});
+        }
+        retry.addEventListener('click', function(){
+          retry.style.display = 'none';
+          more.textContent = '불러오는 중입니다.';
+          load();
+        });
+        load();
       })();
     `} />
 

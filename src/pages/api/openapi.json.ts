@@ -50,6 +50,9 @@ export const GET: APIRoute = async () => {
                 schema: { type: 'array', items: { $ref: '#/components/schemas/Taboo' } },
               } },
             },
+            '503': {
+              description: '식약처 조회 실패 (병용금기가 없다는 뜻이 아님). 잠시 후 다시 요청',
+            },
           },
         },
       },
