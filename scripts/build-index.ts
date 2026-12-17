@@ -33,7 +33,7 @@ async function collect() {
   const [drugs, pills, permits] = await Promise.all([
     fetchAll<EasyDrug>('DrbEasyDrugInfoService', 'getDrbEasyDrugList', {}, 500, RELAY_URL, RELAY_HEADERS),
     fetchAll<PillIdent>('MdcinGrnIdntfcInfoService03', 'getMdcinGrnIdntfcInfoList03', {}, 500, RELAY_URL, RELAY_HEADERS),
-    fetchAll<DrugPermit>('DrugPrdtPrmsnInfoService07', 'getDrugPrdtPrmsnInq07', {}, 600, RELAY_URL, RELAY_HEADERS),
+    fetchAll<DrugPermit>('DrugPrdtPrmsnInfoService08', 'getDrugPrdtPrmsnInq08', {}, 600, RELAY_URL, RELAY_HEADERS),
   ]);
   console.log(`  e약은요 ${drugs.length}, 낱알 ${pills.length}, 허가 ${permits.length}`);
   return { drugs, pills, permits };
@@ -137,6 +137,32 @@ const { drugs, pills, permits } = collected;
     for (const k of short) console.error(`  ${k}: ${actual[k]} (최소 ${MIN[k]})`);
     console.error('  위 [mfds] FAIL 로그에서 원인(키 만료/트래픽 초과 등)을 확인하세요.');
     console.error('  이대로 배포하면 사이트맵과 D1 캐시가 빈 값으로 덮어써집니다.');
+    process.exit(1);
+  }
+}
+
+// ─── 항목 이름 변경 감지 ──────────────────────────────────
+// 위 게이트는 건수만 본다. 서비스 버전을 올리면서(07 에서 08) 항목 이름이 바뀌어도 건수는
+// 정상이라, ITEM_SEQ 를 못 읽어 drugNames 가 e약은요 4천 건으로 줄고 사이트맵 약 4만 URL 이
+// 빠진 채 초록불로 배포된다(2026-08 사고와 같은 종류). 이름이 바뀌면 건수가 아니라
+// '채워진 행 수'가 0 으로 떨어지므로 그것을 본다. 필수 칸은 절반 미만, 나머지 칸은 전부
+// 비었을 때만 막아서 일부 약의 빈 칸 때문에 매일 빌드가 죽지 않게 한다.
+{
+  const rows = permits as unknown as Array<Record<string, unknown>>;
+  const filled = (k: string) => rows.reduce((n, r) => (r[k] ? n + 1 : n), 0);
+  const bad: string[] = [];
+  for (const k of ['ITEM_SEQ', 'ITEM_NAME', 'ENTP_NAME', 'ITEM_PERMIT_DATE']) {
+    const n = filled(k);
+    if (n < rows.length * 0.5) bad.push(`${k}: ${rows.length} 행 중 ${n} 행만 채워짐`);
+  }
+  for (const k of ['ITEM_INGR_NAME', 'SPCLTY_PBLC', 'PRDUCT_TYPE', 'PRDUCT_PRMISN_NO']) {
+    if (filled(k) === 0) bad.push(`${k}: 모든 행이 비어 있음`);
+  }
+  if (bad.length > 0) {
+    console.error('[build-index] 중단: 허가 응답의 항목 이름이 기대와 다릅니다.');
+    for (const b of bad) console.error(`  ${b}`);
+    console.error(`  응답 첫 행의 항목: ${Object.keys(rows[0] ?? {}).join(', ')}`);
+    console.error('  이대로 배포하면 사이트맵과 D1 캐시가 비거나 NULL 로 덮어써집니다.');
     process.exit(1);
   }
 }
