@@ -7,7 +7,14 @@ on:
     # 매일 06:00 KST (21:00 UTC): 식약처 데이터 갱신 + D1 seed 재적재 + 배포.
     # (cron.yml 의 빈커밋은 GITHUB_TOKEN push 라 이 workflow 를 트리거 못 해서 직접 schedule)
     - cron: '0 21 * * *'
+  # 홈 노트북의 새벽 배치(scripts/publish-mfds.mjs)가 수집본을 올린 뒤 이 이벤트로 빌드를 부른다.
+  # 시험 때는 data_tag 를 mfds-data-test 로 줘서 운영 수집본을 건드리지 않는다.
   workflow_dispatch:
+    inputs:
+      data_tag:
+        description: '수집본을 받을 릴리스 태그'
+        required: false
+        default: 'mfds-data'
 
 jobs:
   build:
@@ -46,18 +53,30 @@ jobs:
           restore-keys: |
             mfds-index-
 
+      # 식약처 수집은 GitHub 러너가 아니라 홈 노트북이 한다(data.go.kr 이 러너 IP 를 막고,
+      # 중계는 Cloudflare Worker 요청을 쓴다). 노트북이 새벽에 올린 수집본을 릴리스에서 받는다.
+      # 공개 저장소의 릴리스라 인증 없이 받는다. 못 받으면 경고만 남기고 넘어가며,
+      # build-index 가 파일 없음을 보고 직전 색인 재사용 경로로 간다(72시간이 지나면 잡이 실패한다).
+      - name: 노트북 수집본 내려받기
+        continue-on-error: true
+        env:
+          DATA_TAG: ${{ inputs.data_tag || 'mfds-data' }}
+          REPO: ${{ github.repository }}
+        run: |
+          if curl -fsSL --retry 3 --retry-delay 5 -o mfds-raw.json.gz "https://github.com/${REPO}/releases/download/${DATA_TAG}/mfds-raw.json.gz"; then
+            ls -l mfds-raw.json.gz
+          else
+            echo "::warning::수집본(${DATA_TAG}/mfds-raw.json.gz)을 받지 못했다. 직전 색인으로 간다."
+            rm -f mfds-raw.json.gz
+          fi
+
       - name: Astro build
         id: build
         env:
           MFDS_API_KEY: ${{ secrets.MFDS_API_KEY }}
-          # data.go.kr 이 러너 IP 를 막아서 수집은 이미 배포된 Cloudflare 중계를 거친다.
-          # 중계는 '직전 배포본'이 받으므로, 시크릿을 바꾸면 한 번은 수집이 실패하고
-          # 다음 빌드부터 맞는다 (그 사이는 스냅샷이 메운다).
-          # medikr.kr 이 아니라 pages.dev 로 간다. medikr.kr 존의 Cloudflare 봇 차단이
-          # 데이터센터 IP 인 러너에 'Just a moment...' 챌린지(HTTP 403)를 돌려준다.
-          # 존 설정은 pages.dev 에는 걸리지 않고, 중계는 시크릿으로 따로 막혀 있다.
-          MFDS_RELAY_URL: https://medikr.pages.dev/api/mfds-relay
-          MFDS_RELAY_SECRET: ${{ secrets.MFDS_RELAY_SECRET }}
+          # 위에서 받은 수집본을 읽는 모드. 파일이 없어도 이 모드다(기다리지 않고 직전 색인으로 간다).
+          # 중계(MFDS_RELAY_URL)는 더 이상 수집에 쓰지 않는다. 엔드포인트는 되돌릴 때를 위해 배포해 둔다.
+          MFDS_RAW_FILE: mfds-raw.json.gz
           PUBLIC_ADSENSE_CLIENT: ${{ vars.PUBLIC_ADSENSE_CLIENT }}
           PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
           PUBLIC_GOOGLE_VERIFY: ${{ vars.PUBLIC_GOOGLE_VERIFY }}
@@ -210,5 +229,5 @@ jobs:
           DETAIL: ${{ steps.build.outputs.index_detail }}
         run: |
           echo "::error::식약처 색인이 72시간 넘게 갱신되지 않았다. $DETAIL"
-          echo "사이트는 직전 색인으로 정상 배포됐다. 수집 경로(Cloudflare 중계, data.go.kr, MFDS_API_KEY)를 점검하라."
+          echo "사이트는 직전 색인으로 정상 배포됐다. 홈 노트북의 새벽 배치(작업 스케줄러 medikr-nightly, 로그 %USERPROFILE%\medikr-batch\logs)와 MFDS_API_KEY 를 점검하라."
           exit 1

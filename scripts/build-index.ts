@@ -5,6 +5,7 @@ import path from 'node:path';
 
 // scripts 디렉터리에서 실행되므로 .. 으로 src/lib/mfds 임포트
 import { fetchAll, type EasyDrug, type PillIdent, type DrugPermit } from '../src/lib/mfds.ts';
+import { readBundle, permitFieldProblems } from './lib/raw-bundle.ts';
 
 const OUT_DIR = path.join(process.cwd(), 'src', 'data');
 fs.mkdirSync(OUT_DIR, { recursive: true });
@@ -27,9 +28,26 @@ const RELAY_URL = process.env.MFDS_RELAY_URL || undefined;
 const RELAY_HEADERS = RELAY_URL && process.env.MFDS_RELAY_SECRET
   ? { 'x-relay-secret': process.env.MFDS_RELAY_SECRET }
   : undefined;
-console.log(`  수집 경로: ${RELAY_URL ? `Cloudflare 중계 ${RELAY_URL}` : 'data.go.kr 직접'}`);
+
+// 홈 노트북 새벽 배치가 올린 수집본(mfds-raw.json.gz)을 읽는 모드. 워크플로우가 MFDS_RAW_FILE 을 넣는다.
+// 이 모드에서는 data.go.kr 도 중계도 부르지 않는다. 파일이 없거나 깨졌으면 빈 데이터로 보고,
+// 재수집 대기 없이 곧바로 직전 색인 재사용 경로로 간다(러너에서 data.go.kr 은 막혀 있어 기다려도 소용없다).
+const RAW_FILE = process.env.MFDS_RAW_FILE || undefined;
+let rawAt: string | undefined;
+console.log(`  수집 경로: ${RAW_FILE ? `노트북 수집본 ${RAW_FILE}` : RELAY_URL ? `Cloudflare 중계 ${RELAY_URL}` : 'data.go.kr 직접'}`);
 
 async function collect() {
+  if (RAW_FILE) {
+    const b = readBundle(RAW_FILE);
+    if ('error' in b) {
+      console.warn(`[build-index] 수집본을 쓸 수 없다: ${b.error}`);
+      return { drugs: [] as EasyDrug[], pills: [] as PillIdent[], permits: [] as DrugPermit[] };
+    }
+    rawAt = b.at;
+    console.log(`  수집본 수집 시각 ${b.at}`);
+    console.log(`  e약은요 ${b.drugs.length}, 낱알 ${b.pills.length}, 허가 ${b.permits.length}`);
+    return { drugs: b.drugs, pills: b.pills, permits: b.permits };
+  }
   const [drugs, pills, permits] = await Promise.all([
     fetchAll<EasyDrug>('DrbEasyDrugInfoService', 'getDrbEasyDrugList', {}, 500, RELAY_URL, RELAY_HEADERS),
     fetchAll<PillIdent>('MdcinGrnIdntfcInfoService03', 'getMdcinGrnIdntfcInfoList03', {}, 500, RELAY_URL, RELAY_HEADERS),
@@ -95,7 +113,8 @@ function reportIndexStatus(stale: boolean, detail: string): void {
 }
 
 let collected = await collect();
-for (const waitMs of RECOLLECT_WAIT_MS) {
+// 수집본 모드에서는 다시 읽어도 같은 파일이라 기다릴 이유가 없다.
+for (const waitMs of RAW_FILE ? [] : RECOLLECT_WAIT_MS) {
   if (!isShort(collected)) break;
   console.warn(`[build-index] 수집 부족. ${waitMs / 60_000}분 뒤 재수집`);
   await new Promise((resolve) => setTimeout(resolve, waitMs));
@@ -145,23 +164,13 @@ const { drugs, pills, permits } = collected;
 // 위 게이트는 건수만 본다. 서비스 버전을 올리면서(07 에서 08) 항목 이름이 바뀌어도 건수는
 // 정상이라, ITEM_SEQ 를 못 읽어 drugNames 가 e약은요 4천 건으로 줄고 사이트맵 약 4만 URL 이
 // 빠진 채 초록불로 배포된다(2026-08 사고와 같은 종류). 이름이 바뀌면 건수가 아니라
-// '채워진 행 수'가 0 으로 떨어지므로 그것을 본다. 필수 칸은 절반 미만, 나머지 칸은 전부
-// 비었을 때만 막아서 일부 약의 빈 칸 때문에 매일 빌드가 죽지 않게 한다.
+// '채워진 행 수'가 0 으로 떨어지므로 그것을 본다. 판정은 scripts/lib/raw-bundle.ts 에 있고
+// 노트북 수집기(collect-mfds.ts)도 올리기 전에 같은 점검을 한다.
 {
-  const rows = permits as unknown as Array<Record<string, unknown>>;
-  const filled = (k: string) => rows.reduce((n, r) => (r[k] ? n + 1 : n), 0);
-  const bad: string[] = [];
-  for (const k of ['ITEM_SEQ', 'ITEM_NAME', 'ENTP_NAME', 'ITEM_PERMIT_DATE']) {
-    const n = filled(k);
-    if (n < rows.length * 0.5) bad.push(`${k}: ${rows.length} 행 중 ${n} 행만 채워짐`);
-  }
-  for (const k of ['ITEM_INGR_NAME', 'SPCLTY_PBLC', 'PRDUCT_TYPE', 'PRDUCT_PRMISN_NO']) {
-    if (filled(k) === 0) bad.push(`${k}: 모든 행이 비어 있음`);
-  }
+  const bad = permitFieldProblems(permits);
   if (bad.length > 0) {
     console.error('[build-index] 중단: 허가 응답의 항목 이름이 기대와 다릅니다.');
     for (const b of bad) console.error(`  ${b}`);
-    console.error(`  응답 첫 행의 항목: ${Object.keys(rows[0] ?? {}).join(', ')}`);
     console.error('  이대로 배포하면 사이트맵과 D1 캐시가 비거나 NULL 로 덮어써집니다.');
     process.exit(1);
   }
@@ -293,8 +302,19 @@ fs.writeFileSync(path.join(OUT_DIR, 'drug-index.json'), JSON.stringify(drugIndex
 
 // 스냅샷 나이 판정의 기준점. 다른 색인 파일과 같은 자리에서 써야 중간에 죽었을 때
 // '새 시각 + 옛 데이터' 조합이 캐시에 남지 않는다.
-fs.writeFileSync(COLLECTED_AT, JSON.stringify({ at: new Date().toISOString() }));
-reportIndexStatus(false, `신선 수집 (e약은요 ${drugs.length}, 낱알 ${pills.length}, 허가 ${permits.length})`);
+// 수집본 모드에서는 '지금'이 아니라 수집본이 만들어진 시각을 적는다. 지금 시각을 적으면
+// 사흘 묵은 수집본도 신선해 보여 72시간 경보가 눈이 멀고, 노트북이 죽어도 아무도 모른다(09-14 사고와 같다).
+fs.writeFileSync(COLLECTED_AT, JSON.stringify({ at: rawAt ?? new Date().toISOString() }));
+{
+  const counts = `e약은요 ${drugs.length}, 낱알 ${pills.length}, 허가 ${permits.length}`;
+  const rawAgeH = rawAt ? (Date.now() - Date.parse(rawAt)) / 3_600_000 : 0;
+  if (rawAgeH > STALE_AFTER_HOURS) {
+    console.warn(`[build-index] 수집본이 ${Math.floor(rawAgeH)}시간 묵었다. 배포는 하되 잡은 마지막에 실패 처리된다.`);
+    reportIndexStatus(true, `수집본이 ${Math.floor(rawAgeH)}시간 전 것 (${counts})`);
+  } else {
+    reportIndexStatus(false, `${rawAt ? `수집본 ${Math.floor(rawAgeH)}시간 전` : '신선 수집'} (${counts})`);
+  }
+}
 
 const sizes = {
   'drug-names': fs.statSync(path.join(OUT_DIR, 'drug-names.json')).size,

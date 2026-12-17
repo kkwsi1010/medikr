@@ -150,3 +150,6 @@ migrations/seed-drugs-delta.sql
 # build-index 생성 sitemap (정적)
 public/sitemap.xml
 public/sitemap-drugs-*.xml
+
+# 노트북 새벽 배치의 수집본 출력
+.mfds-out/
