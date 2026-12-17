@@ -1,42 +1,29 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import drugNamesRaw from '../data/drug-names.json';
-import sampleRaw from '../data/prefetch-sample.json';
 
-type SearchItem = { itemSeq: string; itemName: string; entpName: string; ingredient?: string };
-type Sample = { seq: string; name: string; entp: string; ingr: string; date: string; efcy: string };
-
-// 예전에는 여기서 prefetchAll() 로 빌드 중에 식약처 API 를 불렀다.
-// API 가 죽으면 검색 목록이 빈 채로 배포돼서 build-index 가 떨군 샘플을 쓴다.
-// 내용은 같고 (e약은요 앞에서 500개) 빌드가 외부 API 에 의존하지 않는다.
-const all: SearchItem[] = (sampleRaw as Sample[]).map((d) => ({
-  itemSeq: d.seq,
-  itemName: d.name,
-  entpName: d.entp,
-  ingredient: d.ingr || undefined,
-}));
+// 검색은 화면에서 /api/search.json 을 불러 전체 색인으로 한다.
+// 예전에는 페이지에 e약은요 앞쪽 500개 샘플만 내장해서, 안내 문구는 전체 건수인데
+// 타이레놀 같은 대부분의 약이 '검색 결과 없음'이 됐다.
 // 전체 5만 약 카운트 (build-index 색인)
 const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
 ---
-<Layout title="의약품 검색" description={`${totalDrugs.toLocaleString()}개 의약품 이름·업체·성분으로 빠른 검색`}>
+<Layout title="의약품 검색" description={`${totalDrugs.toLocaleString()}개 의약품 이름·업체로 빠른 검색`}>
   <nav class="crumb" aria-label="breadcrumb">
     <a href="/">홈</a> <span>›</span><span class="cur">검색</span>
   </nav>
   <h2>의약품 검색</h2>
-  <p class="cnt">총 <strong>{totalDrugs.toLocaleString()}</strong>개 의약품. 이름·업체·성분으로 검색합니다.</p>
+  <p class="cnt">총 <strong>{totalDrugs.toLocaleString()}</strong>개 의약품. 이름·업체로 검색합니다.</p>
   <div class="search-bar">
-    <input type="search" id="q" placeholder="예: 타이레놀, 동화약품, 아세트아미노펜" autocomplete="off" />
+    <input type="search" id="q" placeholder="예: 타이레놀, 동화약품" autocomplete="off" />
   </div>
 
   <div id="quick" class="quick-results" hidden></div>
   <ul id="results" class="drug-list"></ul>
   <p id="more" class="more" hidden></p>
 
-  <script type="application/json" id="search-data" set:html={JSON.stringify(all)}></script>
-
   <script set:html={`
     (function() {
-      const DATA = JSON.parse(document.getElementById('search-data').textContent);
       const q = document.getElementById('q');
       const ul = document.getElementById('results');
       const moreEl = document.getElementById('more');
@@ -49,23 +36,30 @@ const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
       const params = new URLSearchParams(location.search);
       if (params.get('q')) { q.value = params.get('q'); }
 
-      function score(d, term) {
-        if (d.itemName.toLowerCase().startsWith(term)) return 100;
-        if (d.itemName.toLowerCase().includes(term)) return 50;
-        if (d.entpName && d.entpName.toLowerCase().includes(term)) return 20;
-        if (d.ingredient && d.ingredient.toLowerCase().includes(term)) return 10;
-        return 0;
-      }
-      function search() {
+      // API 는 limit 개를 채우면 거기서 멈추므로 LIMIT 개가 오면 더 있을 수 있다.
+      const LIMIT = 100;
+      let seq = 0;
+      async function search() {
         const term = q.value.trim().toLowerCase();
+        // 짧은 검색어로 바꾼 순간 이전 요청의 응답이 뒤늦게 와서 목록을 되살리지 못하게 번호를 올린다.
+        const mine = ++seq;
         if (term.length < 2) {
           ul.innerHTML = ''; moreEl.hidden = true; return;
         }
-        filtered = DATA
-          .map(function(d) { return { d: d, s: score(d, term) }; })
-          .filter(function(x) { return x.s > 0; })
-          .sort(function(a, b) { return b.s - a.s; })
-          .map(function(x) { return x.d; });
+        try {
+          const r = await fetch('/api/search.json?q=' + encodeURIComponent(term) + '&limit=' + LIMIT);
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const j = await r.json();
+          // 늦게 도착한 옛 응답이 새로 친 검색어의 결과를 덮지 않게 한다.
+          if (mine !== seq) return;
+          filtered = (j.results || []).map(function(x) {
+            return { itemSeq: x.seq, itemName: x.name, entpName: x.entp };
+          });
+        } catch (e) {
+          if (mine !== seq) return;
+          ul.innerHTML = '<li class="empty">검색에 실패했습니다. 잠시 후 다시 시도해 주세요.</li>';
+          moreEl.hidden = true; return;
+        }
         visible = PER;
         render();
       }
@@ -78,11 +72,13 @@ const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
         ul.innerHTML = slice.map(function(d) {
           return '<li><a href="/drug/' + d.itemSeq + '">' + d.itemName + '</a>'
             + '<span class="entp">' + d.entpName + '</span>'
-            + (d.ingredient ? '<div class="ing">성분: ' + d.ingredient + '</div>' : '')
             + '</li>';
         }).join('');
         if (filtered.length > visible) {
           moreEl.textContent = '외 ' + (filtered.length - visible).toLocaleString() + '개가 더 있습니다. 아래로 스크롤해 주세요.';
+          moreEl.hidden = false;
+        } else if (filtered.length >= LIMIT) {
+          moreEl.textContent = '상위 ' + LIMIT + '개만 표시했습니다. 더 정확한 이름으로 검색해 주세요.';
           moreEl.hidden = false;
         } else if (filtered.length > PER) {
           moreEl.textContent = '총 ' + filtered.length.toLocaleString() + '개 표시 완료';
@@ -91,7 +87,7 @@ const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
           moreEl.hidden = true;
         }
       }
-      q.addEventListener('input', function() { clearTimeout(timer); timer = setTimeout(search, 120); });
+      q.addEventListener('input', function() { clearTimeout(timer); timer = setTimeout(search, 300); });
       window.addEventListener('scroll', function() {
         if (visible >= filtered.length) return;
         if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
