@@ -151,10 +151,14 @@ export async function getPillIdent(itemSeq: string): Promise<PillIdent | null> {
   return found ?? null;
 }
 
+// 허가 목록은 07 에서 08 로 옮겼다. 2026-12-17 밤 빌드에서 07 이 코드 30(등록되지 않은
+// 서비스키)으로 거절돼 허가 수집이 0건이 됐다(직전 성공 수집은 34시간 전). 같은 키로 08 은
+// 12-09 시험에서 정상이었다.
+// 08 의 항목 이름은 개수(21)만 확인했다. 이름이 다르면 build-index 의 항목 이름 검사가 막는다.
 export async function getDrugPermit(itemSeq: string): Promise<DrugPermit | null> {
   const { items } = await fetchApi<DrugPermit>(
-    'DrugPrdtPrmsnInfoService07',
-    'getDrugPrdtPrmsnInq07',
+    'DrugPrdtPrmsnInfoService08',
+    'getDrugPrdtPrmsnInq08',
     { item_seq: itemSeq }
   );
   const found = items.find((p) => String(p.ITEM_SEQ) === String(itemSeq));
@@ -519,7 +523,7 @@ export function prefetchAll(): Promise<PrefetchCache> {
     const [drugs, pills, permits] = await Promise.all([
       fetchAll<EasyDrug>('DrbEasyDrugInfoService', 'getDrbEasyDrugList', {}, 5),
       fetchAll<PillIdent>('MdcinGrnIdntfcInfoService03', 'getMdcinGrnIdntfcInfoList03', {}, 5),
-      fetchAll<DrugPermit>('DrugPrdtPrmsnInfoService07', 'getDrugPrdtPrmsnInq07', {}, 5),
+      fetchAll<DrugPermit>('DrugPrdtPrmsnInfoService08', 'getDrugPrdtPrmsnInq08', {}, 5),
     ]);
     const drugMap = new Map(drugs.map((d) => [d.itemSeq, d]));
     const pillMap = new Map(pills.map((p) => [p.ITEM_SEQ, p]));

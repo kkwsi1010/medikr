@@ -64,7 +64,7 @@ jobs:
              - `code=32` 등록되지 않은 IP: 활용신청에 IP 제한이 걸림
           3. data.go.kr 마이페이지 → 활용신청 현황에서 4개 서비스 상태 확인
              - DrbEasyDrugInfoService
-             - DrugPrdtPrmsnInfoService07
+             - DrugPrdtPrmsnInfoService08
              - MdcinGrnIdntfcInfoService03
              - DURPrdlstInfoService03
           4. 키가 바뀌었으면 Settings → Secrets → `MFDS_API_KEY` 갱신 후 재실행

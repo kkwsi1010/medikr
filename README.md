@@ -7,7 +7,7 @@
 | 데이터 | 서비스 | 건수 |
 |--------|--------|------|
 | e약은요 (효능/부작용/용법) | `DrbEasyDrugInfoService` | 4,757 |
-| 의약품 제품 허가정보 | `DrugPrdtPrmsnInfoService07` | 43,240 |
+| 의약품 제품 허가정보 | `DrugPrdtPrmsnInfoService08` | 43,240 |
 | 의약품 낱알식별 (사진/모양) | `MdcinGrnIdntfcInfoService03` | 25,537 |
 | DUR 품목정보 (병용/임부 금기) | `DURPrdlstInfoService03` | 808,026 |
 
