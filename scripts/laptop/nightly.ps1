@@ -74,6 +74,10 @@ if (-not (Test-Path (Join-Path $repo 'node_modules')) -or $old.Trim() -ne $h) {
   Set-Content -Path $stampFile -Value $h -Encoding ASCII
 }
 
+# 3.5. 키 점검. 키가 거절되는데 수집기를 돌리면 재수집 대기 7분 뒤에야 실패하고 원인도 흐려진다.
+$rc = Run 'node' @('scripts/check-mfds-key.mjs')
+if ($rc -ne 0) { Fail '키 점검' '식약처가 키를 거절했거나 닿지 않는다. 수집은 시도하지 않았다. 위 [key] 줄을 보라.' }
+
 # 4. 수집. 옛 출력이 남아 있으면 수집이 실패해도 그것이 올라가므로 먼저 지운다.
 $out = Join-Path $repo '.mfds-out\mfds-raw.json.gz'
 Remove-Item $out -Force -ErrorAction SilentlyContinue
