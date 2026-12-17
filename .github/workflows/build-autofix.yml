@@ -257,6 +257,21 @@ jobs:
           fi
           if [ -z "$CHANGED" ]; then echo "empty=1" >> "$GITHUB_OUTPUT"; fi
 
+      # 러너에서 data.go.kr 직접 접근은 막혀 있다. 수집본 없이 검증하면 스냅샷도 없는
+      # 새 체크아웃이라 게이트에 걸려 수정이 옳아도 항상 실패한다. build.yml 과 같은 수집본을 받는다.
+      - name: 노트북 수집본 내려받기
+        if: >-
+          steps.triage.outputs.skip == '' &&
+          steps.forbidden.outputs.empty != '1' &&
+          steps.forbidden.outputs.bad == '' &&
+          steps.forbidden.outputs.guard == ''
+        continue-on-error: true
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          curl -fsSL --retry 3 --retry-delay 5 -o mfds-raw.json.gz "https://github.com/${REPO}/releases/download/mfds-data/mfds-raw.json.gz" \
+            || { echo "::warning::수집본을 받지 못했다."; rm -f mfds-raw.json.gz; }
+
       - name: 실제 빌드로 검증
         if: >-
           steps.triage.outputs.skip == '' &&
@@ -266,11 +281,7 @@ jobs:
         id: verify
         env:
           MFDS_API_KEY: ${{ secrets.MFDS_API_KEY }}
-          # 러너에서 data.go.kr 직접 접근은 막혀 있다. 중계 없이 검증하면 스냅샷도 없는
-          # 새 체크아웃이라 게이트에 걸려 수정이 옳아도 항상 실패한다.
-          # medikr.kr 은 봇 차단이 러너를 챌린지하므로 pages.dev 로 간다 (build.yml 참고).
-          MFDS_RELAY_URL: https://medikr.pages.dev/api/mfds-relay
-          MFDS_RELAY_SECRET: ${{ secrets.MFDS_RELAY_SECRET }}
+          MFDS_RAW_FILE: mfds-raw.json.gz
           PUBLIC_CACHE_VERSION: autofix-${{ github.run_id }}
         run: npm run build
 
