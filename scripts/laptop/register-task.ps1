@@ -17,7 +17,10 @@ $trigger = New-ScheduledTaskTrigger -Daily -At $At
 $settings = New-ScheduledTaskSettingsSet -WakeToRun -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
   -ExecutionTimeLimit (New-TimeSpan -Hours 1) -MultipleInstances IgnoreNew
 # S4U: 비밀번호를 저장하지 않고, 로그인 상태가 아니어도 돈다. 네트워크 공유 인증은 안 되지만 인터넷은 된다.
-$principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType S4U -RunLevel Limited
+# 계정 이름은 환경 변수가 아니라 현재 신원에서 읽는다. ssh 세션은 USERDOMAIN 이 WORKGROUP 이라
+# 'WORKGROUP\Me' 로 조합되어 'No mapping between account names and security IDs' 로 등록이 실패한다.
+$who = [Security.Principal.WindowsIdentity]::GetCurrent().Name
+$principal = New-ScheduledTaskPrincipal -UserId $who -LogonType S4U -RunLevel Limited
 Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
 $t = Get-ScheduledTask -TaskName $TaskName
 "등록함: $TaskName ($At 매일), 계정=$($t.Principal.UserId), 로그온 방식=$($t.Principal.LogonType)"
