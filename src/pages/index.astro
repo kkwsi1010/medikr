@@ -27,67 +27,44 @@ function fmtDate(d: string): string {
   if (!d || d.length !== 8) return '';
   return `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}`;
 }
-function relativeDate(d: string): string {
-  if (!d || d.length !== 8) return '';
-  const date = new Date(Number(d.slice(0, 4)), Number(d.slice(4, 6)) - 1, Number(d.slice(6, 8)));
-  const diffMs = Date.now() - date.getTime();
-  const days = Math.floor(diffMs / 86_400_000);
-  if (days < 0) return '예정';
-  if (days === 0) return '오늘';
-  if (days === 1) return '어제';
-  if (days < 7) return `${days}일 전`;
-  if (days < 30) return `${Math.floor(days / 7)}주 전`;
-  if (days < 365) return `${Math.floor(days / 30)}개월 전`;
-  return `${Math.floor(days / 365)}년 전`;
-}
 
 // 통계: prefetchAll() 은 500 약 limit, 실제 5만 약은 build-index.ts 색인 사용
 const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
 const totalIngredients = Object.keys(ingredientIdxRaw as Record<string, string[]>).length;
 ---
-<Layout title="식약처 의약품 검색 + 무료 API" description="식약처 공식 의약품 데이터 검색 + 무료 통합 API (5만 약 정보, 인증키 없음, CORS 허용)">
-  <section class="hero">
-    <div class="hero-content">
-      <p class="eyebrow">MEDIKR &middot; FREE DRUG DATABASE &middot; API</p>
-      <h1>의약품 검색 +<br />무료 API</h1>
-      <p class="lead">식약처 공식 데이터 {totalDrugs.toLocaleString()}종 의약품. 검색하고 사용하세요. 개발자는 <a href="/api/" style="color:var(--accent-light);text-decoration:underline">무료 API</a> 로.</p>
+<Layout title="식약처 의약품 검색 + 무료 API" description={`식약처 공식 의약품 데이터 검색 및 무료 통합 API (${totalDrugs.toLocaleString()}건, 인증키 불필요, CORS 허용)`}>
+  <h1>의약품 정보 검색</h1>
 
-      <form action="/search/" method="get" class="hero-search">
-        <input type="search" name="q" placeholder="약 이름·제약사 검색" autocomplete="off" />
-        <button type="submit" aria-label="검색">검색</button>
-      </form>
-
-      <div class="hero-stats">
-        <div><strong>{totalDrugs.toLocaleString()}</strong><span>의약품</span></div>
-        <div><strong>{totalIngredients.toLocaleString()}</strong><span>성분</span></div>
-        <div><strong>6</strong><span>API endpoint</span></div>
-      </div>
-    </div>
+  <section>
+    <h3>의약품 검색</h3>
+    <form action="/search/" method="get" class="home-search" role="search">
+      <input type="search" name="q" placeholder="의약품명 또는 업체명을 입력하세요" autocomplete="off" aria-label="의약품 검색" />
+      <button type="submit" class="btn btn-primary">검색</button>
+    </form>
+    <p class="home-stat">등록 의약품 <strong>{totalDrugs.toLocaleString()}</strong>건 | 등록 성분 <strong>{totalIngredients.toLocaleString()}</strong>종</p>
     <FreshBadge />
+    <p class="home-note">개발자용 <a href="/api/">무료 API</a>를 제공합니다.</p>
   </section>
 
-  <section class="content-section">
-    <div class="section-head">
-      <h2>최근 허가 의약품</h2>
-      <a href="/search/" class="see-more">전체 검색 →</a>
-    </div>
+  <section>
+    <h3>최근 허가 의약품<a href="/search/" class="more-link">더보기</a></h3>
     {recent.length > 0 ? (
-      <ul class="drug-grid">
-        {recent.map((d) => (
-          <li>
-            <a href={`/drug/${d.seq}`} class="drug-card">
-              {d.date && <span class="drug-relative">{relativeDate(d.date)}</span>}
-              <span class="drug-name">{d.name}</span>
-              <span class="drug-meta">
-                {d.entp && <span class="drug-entp">{d.entp}</span>}
-                {d.date && <span class="drug-date">{fmtDate(d.date)} 허가</span>}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <table class="data-table">
+        <thead>
+          <tr><th class="w-date">허가일자</th><th>의약품명</th><th class="w-entp">업체명</th></tr>
+        </thead>
+        <tbody>
+          {recent.map((d) => (
+            <tr>
+              <td class="c">{fmtDate(d.date)}</td>
+              <td><a href={`/drug/${d.seq}`}>{d.name}</a></td>
+              <td>{d.entp}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     ) : (
-      <p class="muted">데이터를 불러오는 중입니다.</p>
+      <p class="empty">등록된 데이터가 없습니다.</p>
     )}
   </section>
 
@@ -95,201 +72,20 @@ const totalIngredients = Object.keys(ingredientIdxRaw as Record<string, string[]
 </Layout>
 
 <style>
-  .hero {
-    position: relative; overflow: hidden;
-    padding: 64px 32px 48px;
-    border-radius: 16px;
-    margin-bottom: 24px;
-    color: #fff;
-    background:
-      radial-gradient(circle at 85% 15%, rgba(180,83,9,0.25), transparent 50%),
-      radial-gradient(circle at 15% 85%, rgba(2,132,199,0.15), transparent 40%),
-      linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-    box-shadow: 0 20px 50px rgba(15,23,42,0.25);
+  .home-search { display: flex; max-width: 560px; }
+  .home-search input {
+    flex: 1; min-width: 0; height: 40px; padding: 0 12px;
+    border: 1px solid var(--line-strong); border-right: 0; font-size: 15px;
   }
-  .hero::before {
-    content: ''; position: absolute; inset: 0; opacity: 0.06;
-    background-image:
-      linear-gradient(rgba(255,255,255,0.4) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,0.4) 1px, transparent 1px);
-    background-size: 32px 32px;
-    pointer-events: none;
-  }
-  .hero-content { position: relative; max-width: 720px; }
-  .eyebrow {
-    font-size: 11px; font-weight: 700; letter-spacing: 0.2em;
-    color: var(--accent-light); margin: 0 0 16px;
-  }
-  .hero h1 {
-    font-family: var(--serif); font-weight: 900;
-    font-size: 46px; line-height: 1.15; margin: 0 0 18px;
-    letter-spacing: -0.025em; color: #fff;
-  }
-  .hero .lead {
-    font-size: 16px; opacity: 0.88; line-height: 1.7;
-    margin: 0 0 28px; max-width: 580px;
-  }
-  .hero-search {
-    display: flex; max-width: 560px; gap: 0;
-    background: #fff; border-radius: 10px; overflow: hidden;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.25);
-    margin-bottom: 36px;
-  }
-  .hero-search input {
-    flex: 1; padding: 16px 20px; border: 0; font-size: 15px;
-    font-family: var(--sans); color: var(--text);
-  }
-  .hero-search input:focus { outline: none; }
-  .hero-search button {
-    padding: 16px 32px; border: 0; cursor: pointer;
-    background: var(--accent); color: #fff;
-    font-weight: 800; font-size: 14px; letter-spacing: -0.005em;
-    font-family: var(--sans);
-  }
-  .hero-search button:hover { background: #92400e; }
-
-  .hero-stats {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
-    max-width: 600px;
-    background: rgba(0,0,0,0.2); border-radius: 10px;
-    padding: 4px; margin-bottom: 18px;
-  }
-  .hero-stats > div {
-    text-align: center; padding: 14px 8px;
-    background: rgba(255,255,255,0.05); border-radius: 8px;
-  }
-  .hero-stats strong {
-    display: block; font-family: var(--serif); font-weight: 800;
-    font-size: 24px; color: var(--accent-light); line-height: 1;
-  }
-  .hero-stats span {
-    display: block; margin-top: 4px; font-size: 11px;
-    color: rgba(255,255,255,0.7); letter-spacing: 0.04em;
-  }
-
-  .section-head {
-    display: flex; justify-content: space-between; align-items: baseline;
-    margin: 32px 0 14px; gap: 16px; flex-wrap: wrap;
-  }
-  .section-head h2 {
-    font-family: var(--serif); font-weight: 700;
-    font-size: 24px; margin: 0; color: var(--navy-900);
-    letter-spacing: -0.015em;
-  }
-  .section-sub {
-    color: var(--text-muted); font-size: 13px;
-  }
-  .see-more {
-    font-size: 13px; color: var(--text-muted); font-weight: 500;
-  }
-  .see-more:hover { color: var(--accent); }
-
-  .tool-section { background: transparent !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }
-  .tools-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
-  }
-  .tool-card {
-    display: flex; flex-direction: column; gap: 6px;
-    padding: 20px 22px; background: var(--bg-card);
-    border: 1px solid var(--border); border-radius: 12px;
-    text-decoration: none; color: var(--text);
-    transition: all 0.2s ease; position: relative;
-  }
-  .tool-card:hover {
-    border-color: var(--navy-900); transform: translateY(-3px);
-    box-shadow: var(--shadow-md); text-decoration: none;
-  }
-  .tool-icon {
-    width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-    background: var(--bg-muted); border-radius: 10px; color: var(--navy-900);
-    margin-bottom: 4px;
-  }
-  .tool-card strong {
-    font-family: var(--serif); font-weight: 700;
-    color: var(--navy-900); font-size: 18px;
-  }
-  .tool-card p {
-    margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.5;
-  }
-  .tool-feature {
-    background: linear-gradient(135deg, #0f172a, #1e3a8a);
-    border-color: var(--navy-900); color: #fff;
-    grid-column: span 2;
-  }
-  .tool-feature:hover { border-color: var(--accent); transform: translateY(-4px); }
-  .tool-feature strong { color: #fff; font-size: 22px; }
-  .tool-feature p { color: rgba(255,255,255,0.85); }
-  .tool-feature .tool-icon { background: rgba(255,255,255,0.1); color: var(--accent-light); }
-  .tool-badge {
-    position: absolute; top: 14px; right: 16px;
-    padding: 4px 10px; background: var(--accent); color: #fff;
-    border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
-  }
-
-  .content-section { background: transparent !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; }
-  .cat-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 8px;
-  }
-  .cat-card {
-    display: flex; flex-direction: column; gap: 2px;
-    padding: 16px 18px; background: var(--bg-card);
-    border: 1px solid var(--border); border-radius: 8px;
-    text-decoration: none; color: var(--text); transition: all 0.15s;
-  }
-  .cat-card:hover { border-color: var(--navy-800); background: #fafaff; text-decoration: none; }
-  .cat-card strong { font-family: var(--serif); color: var(--navy-900); font-size: 15px; }
-  .cat-card span { color: var(--text-muted); font-size: 12px; }
-  .cat-new-item {
-    background: linear-gradient(180deg, #fff, #fafaf7);
-    border-left: 3px solid var(--accent);
-  }
-  .cat-new-item:hover { border-left-color: var(--navy-900); }
-  .cat-fresh { background: linear-gradient(180deg, #ecfdf5, #fff); border-left-color: #10b981; }
-
-  .drug-grid {
-    list-style: none; padding: 0; margin: 0;
-    display: grid; grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .drug-card {
-    display: flex; flex-direction: column; gap: 4px;
-    padding: 14px 16px; background: var(--bg-card);
-    border: 1px solid var(--border); border-radius: 8px;
-    text-decoration: none; transition: all 0.15s; height: 100%;
-  }
-  .drug-card:hover {
-    border-color: var(--navy-800); transform: translateY(-2px);
-    box-shadow: var(--shadow-sm); text-decoration: none;
-  }
-  .drug-relative {
-    display: inline-block; padding: 2px 8px;
-    background: var(--accent); color: #fff;
-    border-radius: 10px; font-size: 11px; font-weight: 700;
-    width: max-content; margin-bottom: 4px;
-  }
-  .drug-name {
-    color: var(--navy-900); font-weight: 600; font-size: 14px;
-    line-height: 1.4; letter-spacing: -0.005em;
-  }
-  .drug-meta {
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 8px; font-size: 12px;
-  }
-  .drug-entp { color: var(--text-muted); }
-  .drug-date {
-    color: var(--accent); font-weight: 600;
-    font-family: "SF Mono", Menlo, monospace; font-size: 11px;
-  }
-  .muted { color: var(--text-light); font-style: italic; }
-
+  .home-search .btn { height: 40px; padding: 0 24px; font-size: 14px; line-height: 38px; }
+  .home-stat { margin: 12px 0 4px; font-size: 14px; }
+  .home-note { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
+  .more-link { float: right; font-size: 13px; font-weight: 400; }
+  .w-date { width: 110px; }
+  .w-entp { width: 28%; }
+  .empty { margin: 0; color: var(--text-muted); }
   @media (max-width: 700px) {
-    .hero { padding: 40px 22px 32px; }
-    .hero h1 { font-size: 32px; }
-    .hero-search { flex-direction: column; }
-    .hero-search button { padding: 14px; }
-    .hero-stats { grid-template-columns: repeat(3, 1fr); }
-    .tool-feature { grid-column: auto; }
+    .w-date { width: 88px; }
+    .w-entp { width: 34%; }
   }
 </style>

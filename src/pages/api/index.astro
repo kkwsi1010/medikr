@@ -4,7 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 const endpoints = [
   {
     path: '/api/drug/{itemSeq}.json',
-    desc: '의약품 통합 정보 (e약은요 + 낱알식별 + 허가정보 합쳐서 JSON 한 번에)',
+    desc: '의약품 통합 정보(e약은요, 낱알식별, 허가정보를 통합한 JSON 응답)',
     example: '/api/drug/195700020.json',
     response: `{
   "s": "195700020",
@@ -24,7 +24,7 @@ const endpoints = [
   },
   {
     path: '/api/dur/{itemSeq}.json',
-    desc: '의약품안전사용서비스(DUR) 병용금기: 같이 먹으면 안 되는 약 list',
+    desc: '의약품안전사용서비스(DUR) 병용금기 목록(함께 복용해서는 안 되는 약)',
     example: '/api/dur/195700020.json',
     response: `[
   {
@@ -37,7 +37,7 @@ const endpoints = [
   },
   {
     path: '/api/search.json?q={keyword}&limit=20',
-    desc: '약 이름 / 제약사 partial match 검색 (허가 의약품 4만여 건 색인)',
+    desc: '약 이름 또는 제약사 부분 일치 검색(허가 의약품 4만여 건 색인)',
     example: '/api/search.json?q=타이레놀&limit=10',
     response: `{
   "q": "타이레놀",
@@ -49,7 +49,7 @@ const endpoints = [
   },
   {
     path: '/api/recent.json?limit=20',
-    desc: '최근 허가 의약품 (허가 의약품 4만여 건 ITEM_PERMIT_DATE desc top 100)',
+    desc: '최근 허가 의약품(허가 의약품 4만여 건 중 ITEM_PERMIT_DATE 내림차순 상위 100건)',
     example: '/api/recent.json?limit=5',
     response: `{
   "total": 5,
@@ -60,7 +60,7 @@ const endpoints = [
   },
   {
     path: '/api/recall.json?type=food|drug|all&limit=50',
-    desc: '식품 + 의약품 회수·판매중지 정보',
+    desc: '식품 및 의약품 회수·판매중지 정보',
     example: '/api/recall.json?type=drug&limit=10',
     response: `{
   "type": "drug",
@@ -72,7 +72,7 @@ const endpoints = [
   },
   {
     path: '/api/drug-index.json',
-    desc: '약 검색 색인(e약은요 약 4,700건, 한 번에 내려받기용, 약 400KB)',
+    desc: '약 검색 색인(e약은요 약 4,700건, 일괄 다운로드용, 약 400KB)',
     example: '/api/drug-index.json',
     response: `[{"s":"195700020","n":"활명수","e":"동화약품(주)"}, ...]`,
   },
@@ -83,119 +83,113 @@ const endpoints = [
     <a href="/">홈</a> <span>›</span> <span class="cur">API</span>
   </nav>
 
-  <header class="api-hero">
-    <h1>medikr API</h1>
-    <p class="lead">식약처 OpenAPI 6종 (e약은요 · 낱알식별 · 허가정보 · DUR · 회수 · 카테고리) 을 통합한 무료 JSON API.</p>
-    <ul class="api-features">
-      <li>인증키 <strong>불필요</strong></li>
-      <li>CORS <strong>전체 허용</strong> (모든 도메인)</li>
-      <li>Cloudflare edge cache <strong>24h</strong></li>
-      <li>무료(Fair use, 아래 이용 조건 참고)</li>
-      <li>OpenAPI 3.1 spec + Swagger UI</li>
-    </ul>
-    <div class="api-cta">
-      <a href="/api/swagger" class="cta-primary">Swagger UI 열기</a>
-      <a href="/api/openapi.json" class="cta-secondary">openapi.json 다운로드</a>
-    </div>
-  </header>
+  <h1>medikr API</h1>
+  <p>식약처 OpenAPI 6종(e약은요, 낱알식별, 허가정보, DUR, 회수, 카테고리)을 통합한 무료 JSON API입니다.</p>
 
   <section>
-    <h2>Endpoints</h2>
+    <h3>개요</h3>
+    <dl>
+      <dt>인증키</dt><dd>불필요</dd>
+      <dt>CORS</dt><dd>전체 허용(모든 도메인)</dd>
+      <dt>캐시</dt><dd>Cloudflare edge cache 24h</dd>
+      <dt>이용 요금</dt><dd>무료(Fair use, 하단 이용 조건 참고)</dd>
+      <dt>명세</dt><dd>OpenAPI 3.1 spec, Swagger UI</dd>
+    </dl>
+    <div class="api-cta">
+      <a href="/api/swagger" class="btn btn-primary">Swagger UI 열기</a>
+      <a href="/api/openapi.json" class="btn">openapi.json 다운로드</a>
+    </div>
+  </section>
+
+  <section>
+    <h3>엔드포인트</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>경로</th><th>설명</th><th>예시</th></tr></thead>
+        <tbody>
+          {endpoints.map((e) => (
+            <tr>
+              <td><code>{e.path}</code></td>
+              <td>{e.desc}</td>
+              <td><a href={e.example} target="_blank" rel="noopener"><code>{e.example}</code></a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h3>응답 예시</h3>
     {endpoints.map((e) => (
-      <article class="ep">
-        <h3><code>{e.path}</code></h3>
-        <p>{e.desc}</p>
-        <div class="ep-example">
-          <strong>Example:</strong>
-          <a href={e.example} target="_blank" rel="noopener"><code>{e.example}</code></a>
-        </div>
+      <>
+        <h4><code>{e.path}</code></h4>
         <pre><code>{e.response}</code></pre>
-      </article>
+      </>
     ))}
   </section>
 
   <section>
-    <h2>사용 예시</h2>
+    <h3>사용 예시</h3>
 
-    <h3>JavaScript (브라우저 / Node)</h3>
+    <h4>JavaScript (브라우저, Node)</h4>
     <pre><code>{`fetch('https://medikr.kr/api/drug/195700020.json')
   .then(r => r.json())
   .then(drug => console.log(drug.n, drug.efcy));`}</code></pre>
 
-    <h3>Python</h3>
+    <h4>Python</h4>
     <pre><code>{`import requests
 r = requests.get('https://medikr.kr/api/search.json',
                  params={'q': '타이레놀', 'limit': 5})
 for d in r.json()['results']:
     print(d['seq'], d['name'])`}</code></pre>
 
-    <h3>cURL</h3>
+    <h4>cURL</h4>
     <pre><code>{`curl 'https://medikr.kr/api/recent.json?limit=3'`}</code></pre>
   </section>
 
   <section>
-    <h2>이용 조건 (Fair use)</h2>
+    <h3>이용 조건(Fair use)</h3>
     <ul>
-      <li>인증키 없이 자유 사용</li>
+      <li>인증키 없이 사용할 수 있습니다.</li>
       <li>Cloudflare edge cache가 식약처 API 호출을 줄입니다.</li>
       <li>출처 표시 권장: <code>data from medikr.kr (식약처 OpenAPI)</code></li>
-      <li>의료 결정 책임은 사용자에게. medikr.kr 는 데이터 정확성 보장하지 않음 (식약처 공시 그대로)</li>
-      <li>남용 (분당 1000+ 호출 등) 시 IP 차단 가능</li>
+      <li>의료적 판단에 대한 책임은 사용자에게 있습니다. medikr.kr 는 데이터의 정확성을 보장하지 않습니다(식약처 공시 내용 그대로 제공).</li>
+      <li>남용(분당 1000+ 호출 등) 시 IP가 차단될 수 있습니다.</li>
     </ul>
   </section>
 
   <section>
-    <h2>왜 medikr API 인가</h2>
-    <table class="compare">
-      <thead><tr><th>항목</th><th>식약처 직접</th><th>medikr API</th></tr></thead>
-      <tbody>
-        <tr><td>인증키 발급</td><td>data.go.kr 가입 + 신청</td><td>불필요</td></tr>
-        <tr><td>Rate limit</td><td>개발계정 하루 10,000건</td><td>과도한 호출은 차단할 수 있음</td></tr>
-        <tr><td>응답 schema</td><td>API 마다 camelCase / SNAKE_CASE 혼재</td><td>통일된 camelCase</td></tr>
-        <tr><td>여러 API join</td><td>본인이 직접 (e약은요 + 낱알 + 허가)</td><td>1번 호출로 통합 응답</td></tr>
-        <tr><td>CORS</td><td>일부 endpoint 미지원</td><td>전체 허용</td></tr>
-      </tbody>
-    </table>
+    <h3>식약처 API와 비교</h3>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>항목</th><th>식약처 직접</th><th>medikr API</th></tr></thead>
+        <tbody>
+          <tr><td>인증키 발급</td><td>data.go.kr 가입 및 신청</td><td>불필요</td></tr>
+          <tr><td>호출 제한</td><td>개발계정 하루 10,000건</td><td>과도한 호출 시 차단될 수 있음</td></tr>
+          <tr><td>응답 스키마</td><td>API별로 camelCase, SNAKE_CASE 혼재</td><td>통일된 camelCase</td></tr>
+          <tr><td>여러 API 결합</td><td>직접 결합 필요(e약은요, 낱알, 허가)</td><td>1회 호출로 통합 응답</td></tr>
+          <tr><td>CORS</td><td>일부 엔드포인트 미지원</td><td>전체 허용</td></tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 </Layout>
 
 <style>
-  .crumb { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; display: flex; gap: 6px; }
-  .crumb a { color: var(--text-muted); }
-  .crumb .cur { color: var(--navy-900); font-weight: 600; }
-  .api-hero { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; padding: 40px 32px; border-radius: 12px; margin-bottom: 24px; }
-  .api-hero h1 { color: #fff; font-size: 36px; margin: 0 0 12px; }
-  .api-hero .lead { font-size: 16px; opacity: 0.9; margin-bottom: 20px; }
-  .api-features { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 16px; margin: 0; }
-  .api-features li { background: rgba(255,255,255,0.12); padding: 8px 14px; border-radius: 6px; font-size: 14px; }
-  .api-features strong { color: #fbbf24; font-weight: 700; }
-  .api-cta { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
-  .cta-primary {
-    padding: 12px 24px; background: #fbbf24; color: #0f172a;
-    border-radius: 6px; font-weight: 700; text-decoration: none;
+  /* 공용 스타일(main section, main dl, .btn, .data-table, .crumb, code)은 Layout 전역 정의를 쓴다. 아래는 전역에 없는 것만 둔다. */
+  .api-cta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .table-wrap { overflow-x: auto; }
+  .data-table code { font-size: 13px; word-break: break-all; }
+  .data-table a code { color: var(--primary); }
+
+  h4 { margin: 14px 0 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
+  h3 + h4 { margin-top: 0; }
+
+  /* 전역 code 의 테두리, 배경, 0.9em 크기가 pre 안에서 겹치지 않도록 초기화 */
+  pre {
+    margin: 0 0 8px; padding: 12px 14px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--ink); font-family: var(--mono); font-size: 13px; line-height: 1.5; overflow-x: auto;
   }
-  .cta-primary:hover { background: #fcd34d; }
-  .cta-secondary {
-    padding: 12px 24px; background: rgba(255,255,255,0.15); color: #fff;
-    border-radius: 6px; font-weight: 600; text-decoration: none;
-  }
-  .cta-secondary:hover { background: rgba(255,255,255,0.25); }
-
-  section { margin-top: 32px; }
-  section h2 { color: var(--navy-900); border-bottom: 2px solid var(--navy-900); padding-bottom: 6px; margin-bottom: 16px; }
-  section h3 { color: var(--navy-900); margin-top: 24px; }
-
-  .ep { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin-bottom: 16px; }
-  .ep h3 { margin-top: 0; font-size: 16px; }
-  .ep h3 code { font-size: 15px; background: var(--navy-900); color: #fbbf24; padding: 4px 8px; border-radius: 4px; }
-  .ep-example { background: #f8fafc; padding: 8px 12px; border-radius: 4px; margin: 12px 0; font-size: 13px; }
-  .ep-example a { color: var(--accent); }
-
-  pre { background: #1e293b; color: #f1f5f9; padding: 16px; border-radius: 6px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
-  pre code { background: none; color: inherit; padding: 0; }
-  code { background: #f1f5f9; color: var(--navy-900); padding: 2px 6px; border-radius: 3px; font-size: 13px; font-family: 'SF Mono', monospace; }
-
-  .compare { width: 100%; border-collapse: collapse; margin-top: 12px; }
-  .compare th, .compare td { padding: 10px 14px; text-align: left; border: 1px solid var(--border); font-size: 14px; }
-  .compare th { background: var(--bg-muted); font-weight: 700; color: var(--navy-900); }
+  pre code { padding: 0; border: 0; background: none; color: inherit; font-size: inherit; }
 </style>
