@@ -1,49 +1,17 @@
 ---
-// 데이터 신선도 배지: AI 학습 cutoff 보다 앞선다는 신뢰 시그널
-interface Props { compact?: boolean }
-const { compact = false } = Astro.props;
-const now = new Date();
-const formatted = now.toLocaleDateString('ko-KR', {
-  year: 'numeric', month: '2-digit', day: '2-digit',
-}).replace(/\. /g, '.').replace(/\.$/, '');
+// 데이터 기준일 표시. 노트북 수집본의 수집 시각(collected-at.json)을 쓰고,
+// 파일이 없으면(개발 환경) 빌드 시각으로 대체한다.
+const files = import.meta.glob('../data/collected-at.json', { eager: true }) as Record<string, { default?: { at?: string }; at?: string }>;
+const mod = Object.values(files)[0];
+const at = mod?.default?.at ?? mod?.at;
+const base = at ? new Date(at) : new Date();
+const formatted = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit',
+}).format(base).replace(/\. /g, '.').replace(/\.$/, '');
 ---
-<div class={`fresh-badge ${compact ? 'compact' : ''}`}>
-  <span class="fresh-dot" aria-hidden="true"></span>
-  <span class="fresh-text">
-    {compact ? (
-      <>식약처 데이터 · {formatted}</>
-    ) : (
-      <>
-        <strong>식약처 공식 데이터</strong>
-        <span class="fresh-sub">매일 자동 갱신 · 최종 빌드 {formatted}</span>
-      </>
-    )}
-  </span>
-</div>
+<p class="fresh-line">데이터 기준일 <strong>{formatted}</strong> (식품의약품안전처 공식 데이터, 매일 갱신)</p>
 
 <style>
-  .fresh-badge {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 8px 14px; background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
-    border: 1px solid #a7f3d0; border-radius: 8px;
-    font-size: 13px; color: #065f46;
-  }
-  .fresh-badge.compact {
-    padding: 4px 10px; font-size: 11px; gap: 6px;
-  }
-  .fresh-dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: #10b981; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
-    animation: pulse 2s infinite;
-  }
-  .fresh-badge.compact .fresh-dot { width: 6px; height: 6px; }
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
-    70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-  }
-  .fresh-text { display: flex; flex-direction: column; line-height: 1.3; }
-  .fresh-badge.compact .fresh-text { flex-direction: row; gap: 4px; }
-  .fresh-text strong { font-weight: 700; }
-  .fresh-sub { font-size: 11px; opacity: 0.8; }
+  .fresh-line { margin: 4px 0; font-size: 13px; color: var(--text-muted); }
+  .fresh-line strong { color: var(--ink); }
 </style>

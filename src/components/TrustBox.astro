@@ -1,63 +1,33 @@
 ---
-// 출처·신뢰 박스: 도구·약 페이지 하단 공통
+// 데이터 출처 상자: 홈과 도구 페이지 하단 공통
 ---
 <aside class="trust-box">
-  <div class="trust-header">
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M12 2L4 6v6c0 5 3.5 9.5 8 10 4.5-.5 8-5 8-10V6l-8-4z"/>
-      <path d="M9 12l2 2 4-4"/>
-    </svg>
-    <strong>데이터 출처</strong>
+  <h3 class="trust-title">데이터 출처</h3>
+  <div class="trust-body">
+    <ul class="trust-list">
+      <li>식품의약품안전처 의약품개요정보(e약은요)</li>
+      <li>식품의약품안전처 의약품 제품 허가정보</li>
+      <li>식품의약품안전처 의약품 낱알식별 정보</li>
+      <li>식품의약품안전처 의약품안전사용서비스(DUR)</li>
+    </ul>
+    <p class="trust-note">
+      <a href="https://www.data.go.kr/" rel="noopener" target="_blank">공공데이터포털</a> OpenAPI(이용허락범위: 제한 없음) 제공 자료이며 매일 갱신됩니다.
+    </p>
+    <p class="notice">
+      본 사이트는 식품의약품안전처가 운영하는 사이트가 아닙니다. 제공 정보는 참고용이며 진단 및 처방을 대신할 수 없습니다. 의약품의 복용과 중단은 의사 또는 약사와 상담 후 결정하시기 바랍니다.
+    </p>
   </div>
-  <ul class="trust-list">
-    <li>식품의약품안전처 의약품개요정보 (e약은요)</li>
-    <li>식품의약품안전처 의약품 제품 허가정보</li>
-    <li>식품의약품안전처 의약품 낱알식별 정보</li>
-    <li>식품의약품안전처 의약품안전사용서비스 (DUR)</li>
-  </ul>
-  <p class="trust-note">
-    <a href="https://www.data.go.kr/" rel="noopener" target="_blank">공공데이터포털</a> OpenAPI(이용허락범위: 제한 없음)로 받아 매일 자동으로 갱신합니다.
-  </p>
-  <p class="trust-caution">
-    이 사이트는 식약처가 운영하는 사이트가 아닙니다. 정보 제공 목적이며 진단이나 처방을 대신하지 않습니다. 복용과 중단은 반드시 의사 또는 약사와 상담한 뒤 정해 주세요.
-  </p>
 </aside>
 
 <style>
-  .trust-box {
-    background: linear-gradient(180deg, #fff, #fafaf7);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--navy-900);
-    border-radius: 8px;
-    padding: 18px 22px;
-    margin: 24px 0 16px;
-    font-size: 13px;
-    color: var(--text-muted);
+  .trust-box { border: 1px solid var(--line); margin: 16px 0; font-size: 13px; }
+  .trust-title {
+    margin: 0; padding: 9px 16px; background: var(--panel);
+    border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 700; color: var(--ink);
   }
-  .trust-header {
-    display: flex; align-items: center; gap: 8px;
-    color: var(--navy-900); margin-bottom: 10px;
-    font-family: var(--serif); font-size: 15px;
-  }
-  .trust-header svg { color: #059669; }
-  .trust-list {
-    list-style: none; padding: 0; margin: 0 0 12px;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 4px 14px;
-  }
-  .trust-list li {
-    padding-left: 14px; position: relative; line-height: 1.5;
-    color: var(--text);
-  }
-  .trust-list li::before {
-    content: ''; position: absolute; left: 0; top: 8px;
-    width: 5px; height: 5px; background: #059669; border-radius: 50%;
-  }
-  .trust-note { margin: 8px 0; line-height: 1.6; }
-  .trust-caution {
-    margin: 8px 0 0; padding: 10px 14px;
-    background: #fffbeb; border-radius: 6px;
-    border-left: 2px solid var(--accent);
-    color: var(--navy-800); font-size: 12px; line-height: 1.6;
-  }
+  .trust-body { padding: 12px 16px 14px; }
+  .trust-list { margin: 0 0 8px; padding-left: 18px; color: var(--ink); }
+  .trust-list li { margin-bottom: 2px; }
+  .trust-note { margin: 8px 0; color: var(--text-muted); }
+  .trust-body .notice { margin: 8px 0 0; }
 </style>

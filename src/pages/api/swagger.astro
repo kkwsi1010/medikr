@@ -8,27 +8,41 @@ const title = 'medikr API: Swagger UI';
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
-  <meta name="description" content="medikr API Swagger UI. endpoint 6개, 인증키 없음, CORS 전체 허용" />
+  <meta name="description" content="medikr API Swagger UI. 엔드포인트 6개, 인증키 불필요, CORS 전체 허용" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css" />
   <style>
-    body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-    .topbar {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
-      color: #fff; padding: 16px 32px; display: flex; align-items: center; gap: 20px;
+    /* 이 페이지는 Layout 을 쓰지 않는 독립 HTML 이라 Layout.astro 의 :root 변수 중 필요한 것만 같은 값으로 body 에 따로 선언한다. 색을 바꿀 때는 Layout 과 함께 고친다. */
+    body {
+      --ink: #222222; --text-muted: #555d66; --line-strong: #aeb5bf; --primary: #1d4f91;
+      --sans: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0; padding: 0; font-family: var(--sans); color: var(--ink); background: #fff;
     }
-    .topbar a { color: #fbbf24; text-decoration: none; font-weight: 600; }
-    .topbar a:hover { text-decoration: underline; }
-    .topbar h1 { margin: 0; font-size: 20px; font-weight: 800; }
+    .topbar {
+      background: #fff; border-bottom: 1px solid var(--line-strong);
+      padding: 14px 16px; display: flex; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .topbar h1 { margin: 0; font-size: 22px; font-weight: 700; color: var(--primary); }
+    .topbar .tagline { font-size: 13px; color: var(--text-muted); }
     .topbar .spacer { flex: 1; }
-    .topbar .links { display: flex; gap: 16px; font-size: 14px; }
+    .topbar .links { display: flex; font-size: 14px; }
+    .topbar .links a { color: var(--ink); font-weight: 700; padding: 0 12px; border-left: 1px solid var(--line-strong); text-decoration: none; }
+    .topbar .links a:first-child { padding-left: 0; border-left: 0; }
+    .topbar .links a:hover { color: var(--primary); text-decoration: underline; }
     #swagger-ui { max-width: 1200px; margin: 0 auto; }
     .swagger-ui .topbar { display: none; }
+  </style>
+  <style is:global>
+    /* Swagger UI 본체는 CDN CSS 라 모서리, 그림자, 전환 효과만 제거한다(색과 글꼴은 그대로). */
+    .swagger-ui, .swagger-ui * {
+      border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important;
+      transition: none !important; animation: none !important;
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <h1>medikr API</h1>
-    <span style="font-size:13px;opacity:0.8">식약처 데이터 무료 통합 API</span>
+    <span class="tagline">식약처 데이터 무료 통합 API</span>
     <span class="spacer"></span>
     <div class="links">
       <a href="/api/">문서</a>

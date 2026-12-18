@@ -8,25 +8,32 @@ import drugNamesRaw from '../data/drug-names.json';
 // 전체 5만 약 카운트 (build-index 색인)
 const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
 ---
-<Layout title="의약품 검색" description={`${totalDrugs.toLocaleString()}개 의약품 이름·업체로 빠른 검색`}>
+<Layout title="의약품 검색" description={`${totalDrugs.toLocaleString()}건의 의약품을 의약품명 또는 업체명으로 검색합니다.`}>
   <nav class="crumb" aria-label="breadcrumb">
-    <a href="/">홈</a> <span>›</span><span class="cur">검색</span>
+    <a href="/">홈</a><span>&gt;</span><span class="cur">의약품 검색</span>
   </nav>
-  <h2>의약품 검색</h2>
-  <p class="cnt">총 <strong>{totalDrugs.toLocaleString()}</strong>개 의약품. 이름·업체로 검색합니다.</p>
-  <div class="search-bar">
-    <input type="search" id="q" placeholder="예: 타이레놀, 동화약품" autocomplete="off" />
-  </div>
+  <h1>의약품 검색</h1>
 
-  <div id="quick" class="quick-results" hidden></div>
+  <section>
+    <h3>검색 조건</h3>
+    <form id="sf" class="search-bar" role="search">
+      <input type="search" id="q" placeholder="의약품명 또는 업체명을 입력하세요" autocomplete="off" aria-label="의약품명 또는 업체명" />
+      <button type="submit" class="btn btn-primary">검색</button>
+    </form>
+    <p class="cnt">등록 의약품 <strong>{totalDrugs.toLocaleString()}</strong>건. 두 글자 이상 입력하면 검색됩니다.</p>
+  </section>
+
+  <p id="total" class="total" hidden></p>
   <ul id="results" class="drug-list"></ul>
   <p id="more" class="more" hidden></p>
 
   <script set:html={`
     (function() {
+      const form = document.getElementById('sf');
       const q = document.getElementById('q');
       const ul = document.getElementById('results');
       const moreEl = document.getElementById('more');
+      const totalEl = document.getElementById('total');
       const PER = 60;
       let visible = PER;
       let filtered = [];
@@ -44,7 +51,7 @@ const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
         // 짧은 검색어로 바꾼 순간 이전 요청의 응답이 뒤늦게 와서 목록을 되살리지 못하게 번호를 올린다.
         const mine = ++seq;
         if (term.length < 2) {
-          ul.innerHTML = ''; moreEl.hidden = true; return;
+          ul.innerHTML = ''; moreEl.hidden = true; totalEl.hidden = true; return;
         }
         try {
           const r = await fetch('/api/search.json?q=' + encodeURIComponent(term) + '&limit=' + LIMIT);
@@ -57,6 +64,7 @@ const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
           });
         } catch (e) {
           if (mine !== seq) return;
+          totalEl.hidden = true;
           ul.innerHTML = '<li class="empty">검색에 실패했습니다. 잠시 후 다시 시도해 주세요.</li>';
           moreEl.hidden = true; return;
         }
@@ -65,9 +73,12 @@ const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
       }
       function render() {
         if (filtered.length === 0) {
-          ul.innerHTML = '<li class="empty">검색 결과 없음</li>';
+          totalEl.hidden = true;
+          ul.innerHTML = '<li class="empty">검색 결과가 없습니다.</li>';
           moreEl.hidden = true; return;
         }
+        totalEl.textContent = '검색 결과 ' + filtered.length.toLocaleString() + '건' + (filtered.length >= LIMIT ? ' 이상' : '');
+        totalEl.hidden = false;
         const slice = filtered.slice(0, visible);
         ul.innerHTML = slice.map(function(d) {
           return '<li><a href="/drug/' + d.itemSeq + '">' + d.itemName + '</a>'
@@ -75,18 +86,16 @@ const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
             + '</li>';
         }).join('');
         if (filtered.length > visible) {
-          moreEl.textContent = '외 ' + (filtered.length - visible).toLocaleString() + '개가 더 있습니다. 아래로 스크롤해 주세요.';
+          moreEl.textContent = '스크롤 시 ' + (filtered.length - visible).toLocaleString() + '건이 추가로 표시됩니다.';
           moreEl.hidden = false;
         } else if (filtered.length >= LIMIT) {
-          moreEl.textContent = '상위 ' + LIMIT + '개만 표시했습니다. 더 정확한 이름으로 검색해 주세요.';
-          moreEl.hidden = false;
-        } else if (filtered.length > PER) {
-          moreEl.textContent = '총 ' + filtered.length.toLocaleString() + '개 표시 완료';
+          moreEl.textContent = '검색 결과가 많아 상위 ' + LIMIT + '건만 표시됩니다. 검색어를 구체적으로 입력해 주세요.';
           moreEl.hidden = false;
         } else {
           moreEl.hidden = true;
         }
       }
+      form.addEventListener('submit', function(e) { e.preventDefault(); clearTimeout(timer); search(); });
       q.addEventListener('input', function() { clearTimeout(timer); timer = setTimeout(search, 300); });
       window.addEventListener('scroll', function() {
         if (visible >= filtered.length) return;
@@ -102,29 +111,15 @@ const totalDrugs = Object.keys(drugNamesRaw as Record<string, string>).length;
 </Layout>
 
 <style>
-  .crumb { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
-  .crumb a { color: var(--text-muted); }
-  .crumb .cur { color: var(--navy-900); font-weight: 600; }
-  .cnt { color: var(--text-muted); margin-bottom: 14px; }
+  .search-bar { display: flex; max-width: 560px; }
   .search-bar input {
-    width: 100%; padding: 14px 18px; font-size: 16px;
-    border: 1px solid var(--border-strong); border-radius: 8px;
-    font-family: var(--sans); background: #fff;
+    flex: 1; min-width: 0; height: 40px; padding: 0 12px;
+    border: 1px solid var(--line-strong); border-right: 0; font-size: 15px;
   }
-  .search-bar input:focus { outline: none; border-color: var(--navy-800); box-shadow: 0 0 0 3px rgba(15,23,42,0.08); }
-  .drug-list .ing { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .search-bar .btn { height: 40px; padding: 0 24px; font-size: 14px; line-height: 38px; }
+  .cnt { margin: 10px 0 0; font-size: 13px; color: var(--text-muted); }
+  .total { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
   .more { text-align: center; color: var(--text-muted); font-size: 13px; padding: 12px; }
-  .empty { padding: 30px; text-align: center; color: var(--text-light); font-style: italic; border: 0 !important; background: transparent !important; }
-  .cat-tabs {
-    display: flex; gap: 4px; margin: 12px 0 18px;
-    flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 8px;
-  }
-  .cat-tabs span, .cat-tabs a {
-    padding: 6px 14px; border-radius: 6px 6px 0 0; font-size: 13px;
-    color: var(--text-muted); text-decoration: none;
-  }
-  .cat-tabs a:hover { background: var(--bg-muted); color: var(--navy-900); }
-  .cat-tabs .cat-active {
-    background: var(--navy-900); color: #fff; font-weight: 600;
-  }
+  :global(.drug-list .empty) { padding: 28px; text-align: center; color: var(--text-muted); }
+  :global(.drug-list .empty:hover) { background: #fff; }
 </style>

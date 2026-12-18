@@ -24,5 +24,14 @@ const UNIT = unit ?? (import.meta.env.PUBLIC_ADFIT_UNIT as string | undefined);
 )}
 
 <style>
-  .adfit-wrap { display: flex; justify-content: center; margin: 16px 0; }
+  .adfit-wrap { display: flex; flex-direction: column; align-items: center; margin: 16px 0; }
+  /* ins 가 처음에는 display:none 이므로, 광고 스크립트가 표시한 경우에만 1px 테두리와 "광고" 라벨을 붙인다 (미표시 시 빈 상자 방지) */
+  .adfit-wrap:has(ins.kakao_ad_area:not([style*="display:none"]):not([style*="display: none"])) {
+    border: 1px solid var(--line); background: #fff; padding-bottom: 8px;
+  }
+  .adfit-wrap:has(ins.kakao_ad_area:not([style*="display:none"]):not([style*="display: none"]))::before {
+    content: "광고"; align-self: stretch; margin-bottom: 8px; padding: 3px 8px;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+    color: var(--text-muted); font-size: 13px; line-height: 1.4;
+  }
 </style>

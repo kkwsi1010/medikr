@@ -34,7 +34,7 @@ const CF_ANALYTICS_TOKEN = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string |
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title} | medikr 의약품 정보</title>
   <meta name="description" content={description} />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#1d4f91" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
@@ -46,10 +46,7 @@ const CF_ANALYTICS_TOKEN = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string |
   <link rel="manifest" href="/manifest.json" />
   <link rel="alternate" type="application/rss+xml" title="medikr RSS" href="/rss.xml" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   {GOOGLE_SITE_VERIFY && <meta name="google-site-verification" content={GOOGLE_SITE_VERIFY} />}
   {NAVER_SITE_VERIFY && <meta name="naver-site-verification" content={NAVER_SITE_VERIFY} />}
@@ -87,235 +84,218 @@ const CF_ANALYTICS_TOKEN = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string |
   })}></script>
 
   <style is:global>
+    /*
+      클래식 포털 스타일. 모서리는 각지게, 그림자·그라데이션·애니메이션 없이,
+      1px 테두리와 표 형태로 정보를 구분한다. 시스템 한글 글꼴만 쓰고 외부 글꼴은 받지 않는다.
+      옛 변수 이름(navy, accent 등)은 아직 쓰는 곳이 있어 새 색으로 이어 둔다.
+    */
     :root {
       color-scheme: light;
-      --navy-900: #0f172a;
-      --navy-800: #1e293b;
-      --navy-700: #334155;
-      --navy-100: #f1f5f9;
-      --accent: #b45309;       /* deep amber */
-      --accent-light: #fcd34d;
-      --bg: #fafaf7;            /* warm off-white */
+      --ink: #222222;
+      --text: #222222;
+      --text-muted: #555d66;
+      --text-light: #8a9099;
+      --line: #cdd2d9;
+      --line-strong: #aeb5bf;
+      --panel: #f3f4f6;
+      --bg: #ffffff;
+      --primary: #1d4f91;
+      --primary-dark: #14396b;
+      --primary-light: #eaf1fa;
+      --alert: #b3261e;
+      --notice-bg: #fff8e1;
+      --notice-line: #e2c96b;
+
+      --navy-900: var(--ink);
+      --navy-800: #2d333b;
+      --navy-700: #454c55;
+      --navy-100: var(--panel);
+      --accent: var(--primary);
+      --accent-light: #cfe0f5;
       --bg-card: #ffffff;
-      --bg-muted: #f5f5f0;
-      --border: #e7e5e0;
-      --border-strong: #d6d3d1;
-      --text: #1c1917;
-      --text-muted: #57534e;
-      --text-light: #a8a29e;
-      --shadow-sm: 0 1px 2px rgba(15,23,42,0.04), 0 1px 1px rgba(15,23,42,0.02);
-      --shadow-md: 0 4px 12px rgba(15,23,42,0.06), 0 2px 4px rgba(15,23,42,0.03);
-      --shadow-lg: 0 12px 32px rgba(15,23,42,0.08), 0 4px 8px rgba(15,23,42,0.04);
-      --serif: "Noto Serif KR", "Source Serif Pro", Georgia, serif;
-      --sans: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      --bg-muted: var(--panel);
+      --border: var(--line);
+      --border-strong: var(--line-strong);
+      --shadow-sm: none;
+      --shadow-md: none;
+      --shadow-lg: none;
+
+      --sans: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --serif: var(--sans);
+      --mono: Consolas, "Courier New", monospace;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
       font-family: var(--sans);
-      font-feature-settings: "kern", "liga", "calt", "ss01";
-      font-size: 16px;
-      line-height: 1.7;
+      font-size: 15px;
+      line-height: 1.65;
       color: var(--text);
       background: var(--bg);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
-    a { color: var(--navy-800); text-decoration: none; transition: color 0.15s; }
-    a:hover { color: var(--accent); }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--primary); outline-offset: 1px;
+    }
     code {
-      background: var(--bg-muted); padding: 2px 7px; border-radius: 4px;
-      font-size: 0.88em; font-family: "SF Mono", Menlo, Consolas, monospace;
-      color: var(--navy-700);
+      background: var(--panel); padding: 1px 5px; border: 1px solid var(--line);
+      font-size: 0.9em; font-family: var(--mono); color: var(--navy-700);
     }
-    hr { border: 0; border-top: 1px solid var(--border); margin: 24px 0; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 20px 0; }
+    input[type="text"], input[type="email"], input[type="search"], select, textarea {
+      border: 1px solid var(--line-strong); border-radius: 0; background: #fff;
+      padding: 7px 10px; font-family: var(--sans); font-size: 14px; color: var(--text);
+    }
 
-    /* ─── Header ───────────────────────────────── */
-    header.site-header {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(250,250,247,0.92); backdrop-filter: blur(14px) saturate(180%);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+    /* 버튼 */
+    .btn {
+      display: inline-block; height: 32px; padding: 0 14px;
+      border: 1px solid var(--line-strong); border-radius: 0; background: #fff;
+      color: var(--ink); font-family: var(--sans); font-size: 13px; line-height: 30px;
+      cursor: pointer; text-align: center;
     }
+    .btn:hover { background: var(--panel); text-decoration: none; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    /* 안내 상자 */
+    .notice {
+      border: 1px solid var(--notice-line); background: var(--notice-bg);
+      padding: 10px 14px; font-size: 13px; line-height: 1.6; color: var(--ink);
+    }
+
+    /* 표 */
+    .data-table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--ink); font-size: 14px; }
+    .data-table th {
+      background: var(--panel); font-weight: 700; text-align: center;
+      padding: 8px 10px; border-bottom: 1px solid var(--line-strong);
+    }
+    .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    .data-table tbody tr:hover td { background: var(--primary-light); }
+    .data-table .c { text-align: center; white-space: nowrap; }
+
+    /* 경로 표시 */
+    .crumb {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      margin: 0 0 14px; font-size: 13px; color: var(--text-muted);
+    }
+    .crumb a { color: var(--text-muted); }
+    .crumb .cur { color: var(--ink); font-weight: 700; }
+
+    /* 머리글 */
+    header.site-header { background: #fff; border-bottom: 1px solid var(--line-strong); }
     .site-header-inner {
-      max-width: 880px; margin: 0 auto;
-      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+      max-width: 960px; margin: 0 auto; padding: 14px 16px;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
     }
     .site-logo {
-      font-family: var(--serif); font-weight: 900;
-      font-size: 26px; color: var(--navy-900); letter-spacing: -0.02em;
-      text-decoration: none; flex-shrink: 0; line-height: 1;
-      position: relative; padding-bottom: 2px;
+      font-size: 26px; font-weight: 800; color: var(--primary);
+      letter-spacing: -0.02em; line-height: 1; flex-shrink: 0;
     }
-    .site-logo::after {
-      content: ''; position: absolute; left: 0; bottom: -4px;
-      width: 28px; height: 2px; background: var(--accent);
-    }
-    .site-logo:hover { color: var(--navy-900); }
-
-    .site-nav { display: flex; gap: 2px; flex-wrap: wrap; margin-left: auto; }
-    .site-nav a {
-      padding: 8px 14px; border-radius: 6px; font-size: 14px;
-      color: var(--navy-700); font-weight: 500; letter-spacing: -0.01em;
-    }
-    .site-nav a:hover { background: var(--navy-100); color: var(--navy-900); }
-    .site-nav a.active {
-      background: var(--navy-100); color: var(--navy-900);
-      box-shadow: inset 0 -2px 0 var(--accent);
-    }
-    .site-nav a.nav-highlight {
-      background: var(--navy-900); color: #fff;
-    }
-    .site-nav a.nav-highlight:hover { background: var(--accent); color: #fff; }
-    .site-nav a.nav-highlight.active {
-      background: var(--accent); color: #fff;
-      box-shadow: inset 0 -2px 0 #fff;
-    }
-
-    .header-search {
-      flex: 1; min-width: 220px; max-width: 380px;
-      position: relative;
-    }
+    .site-logo:hover { color: var(--primary-dark); text-decoration: none; }
+    .header-search { display: flex; position: relative; flex: 1; min-width: 220px; max-width: 420px; margin-left: auto; }
     .header-search input {
-      width: 100%; padding: 9px 14px 9px 36px;
-      font-size: 14px; font-family: var(--sans);
-      border: 1px solid var(--border-strong);
-      border-radius: 24px; background: var(--bg-card); color: var(--text);
-      transition: all 0.15s;
+      flex: 1; min-width: 0; height: 36px; padding: 0 10px;
+      border: 1px solid var(--line-strong); border-right: 0; border-radius: 0;
+      font-size: 14px;
     }
-    .header-search input:focus {
-      outline: none; border-color: var(--navy-800);
-      box-shadow: 0 0 0 3px rgba(15,23,42,0.08);
+    .header-search button {
+      height: 36px; padding: 0 16px; border: 1px solid var(--primary); border-radius: 0;
+      background: var(--primary); color: #fff; font-family: var(--sans); font-size: 14px; cursor: pointer;
     }
-    .header-search::before {
-      content: ''; position: absolute; left: 13px;
-      top: 50%; transform: translateY(-50%);
-      width: 14px; height: 14px;
-      background: no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23718096' stroke-width='2.5' stroke-linecap='round'><circle cx='11' cy='11' r='7'/><line x1='21' y1='21' x2='16.65' y2='16.65'/></svg>");
-      pointer-events: none;
-    }
+    .header-search button:hover { background: var(--primary-dark); }
     .hdr-sug {
-      list-style: none; padding: 0; margin: 4px 0 0;
-      background: #fff; border: 1px solid var(--border); border-radius: 8px;
-      max-height: 320px; overflow-y: auto; box-shadow: var(--shadow-md);
+      list-style: none; padding: 0; margin: 0;
+      background: #fff; border: 1px solid var(--line-strong);
+      max-height: 320px; overflow-y: auto;
       position: absolute; left: 0; right: 0; top: 100%; z-index: 60;
     }
-    .hdr-sug li { border-bottom: 1px solid var(--border); }
+    .hdr-sug li { border-bottom: 1px solid var(--line); }
     .hdr-sug li:last-child { border-bottom: 0; }
     .hdr-sug a {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 9px 14px; color: var(--navy-900); font-size: 13px;
-      text-decoration: none;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; color: var(--ink); font-size: 13px;
     }
-    .hdr-sug a:hover { background: #f1f5f9; color: var(--accent); text-decoration: none; }
-    .hdr-sug a span { color: var(--text-muted); font-size: 11px; margin-left: 8px; }
+    .hdr-sug a:hover { background: var(--primary-light); text-decoration: none; }
+    .hdr-sug a span { color: var(--text-muted); font-size: 12px; flex-shrink: 0; }
 
-    /* ─── Main / Typography ───────────────────────── */
-    main { max-width: 880px; margin: 0 auto; padding: 32px 20px 48px; }
-    main h1 {
-      font-family: var(--serif); font-weight: 900;
-      font-size: 36px; margin: 0 0 18px; line-height: 1.2;
-      letter-spacing: -0.02em; color: var(--navy-900);
+    /* 메뉴 막대 */
+    .site-navbar { background: var(--primary); }
+    .site-nav { max-width: 960px; margin: 0 auto; padding: 0 16px; display: flex; flex-wrap: wrap; }
+    .site-nav a {
+      padding: 10px 20px; color: #fff; font-size: 14px; font-weight: 700;
+      border-right: 1px solid rgba(255,255,255,0.22);
     }
-    main h2 {
-      font-family: var(--serif); font-weight: 700;
-      font-size: 28px; margin: 12px 0 14px; line-height: 1.3;
-      letter-spacing: -0.015em; color: var(--navy-900);
+    .site-nav a:first-child { border-left: 1px solid rgba(255,255,255,0.22); }
+    .site-nav a:hover { background: var(--primary-dark); text-decoration: none; }
+    .site-nav a.active { background: var(--primary-dark); }
+
+    /* 본문 */
+    main { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; }
+    main h1, main h2 {
+      margin: 0 0 16px; padding-bottom: 10px; border-bottom: 2px solid var(--ink);
+      font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--ink);
     }
-    main h3 {
-      font-size: 18px; margin: 28px 0 10px; font-weight: 700;
-      letter-spacing: -0.01em; color: var(--navy-900);
-      padding-bottom: 8px; border-bottom: 1px solid var(--border);
-    }
-    main h3:first-child { margin-top: 0; }
-    main img {
-      max-width: 280px; height: auto; border: 1px solid var(--border);
-      border-radius: 10px; margin: 12px 0; background: #fff;
-      box-shadow: var(--shadow-sm);
-    }
-    main dl {
-      display: grid; grid-template-columns: 110px 1fr;
-      gap: 8px 18px; margin: 12px 0;
-    }
-    main dt {
-      font-weight: 600; color: var(--text-muted);
-      font-size: 13px; letter-spacing: -0.005em;
-    }
-    main dd { margin: 0; font-size: 15px; color: var(--text); }
-    main p { white-space: pre-wrap; line-height: 1.6; margin: 8px 0; }
-    main section p:last-child { margin-bottom: 0; }
-    main section h3 + p { margin-top: 4px; }
-    main section {
-      background: var(--bg-card); padding: 22px 26px;
-      border-radius: 12px; margin-bottom: 14px;
-      border: 1px solid var(--border); box-shadow: var(--shadow-sm);
-    }
-    main ul { padding-left: 22px; margin: 8px 0; }
+    main h3 { margin: 20px 0 8px; font-size: 16px; font-weight: 700; color: var(--ink); }
+    main img { max-width: 280px; height: auto; border: 1px solid var(--line); margin: 8px 0; background: #fff; }
+    main p { margin: 8px 0; }
+    .pre-wrap { white-space: pre-wrap; }
+    main ul { padding-left: 20px; margin: 8px 0; }
     main li { margin-bottom: 3px; }
 
-    /* ─── Drug list / generic cards ───────────────── */
-    .drug-list { list-style: none; padding: 0; margin: 8px 0; }
-    .drug-list li {
-      padding: 12px 16px; background: var(--bg-card);
-      border: 1px solid var(--border); border-radius: 8px;
-      margin-bottom: 4px; transition: all 0.15s;
+    /* 항목 상자: 제목 막대 + 내용 */
+    main section {
+      background: #fff; border: 1px solid var(--line);
+      margin: 0 0 16px; padding: 12px 16px 14px;
     }
-    .drug-list li:hover {
-      border-color: var(--navy-800); transform: translateX(2px);
-      box-shadow: var(--shadow-sm);
+    main section > h3 {
+      margin: -12px -16px 12px; padding: 9px 16px;
+      background: var(--panel); border-bottom: 1px solid var(--line);
+      font-size: 15px; font-weight: 700; color: var(--ink);
     }
-    .drug-list a { color: var(--navy-900); font-weight: 500; }
-    .drug-list .entp {
-      color: var(--text-muted); font-size: 13px; margin-left: 6px;
-    }
+    main section > h3:first-child { margin-top: -12px; }
+    main section p:last-child { margin-bottom: 0; }
 
-    /* ─── Footer ───────────────────────────────────── */
+    /* 항목명, 값 표 */
+    main dl {
+      display: grid; grid-template-columns: 130px 1fr;
+      margin: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+    }
+    main dt, main dd {
+      margin: 0; padding: 8px 12px; font-size: 14px;
+      border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+    main dt { background: var(--panel); font-weight: 700; color: var(--ink); }
+
+    /* 목록 */
+    .drug-list { list-style: none; padding: 0; margin: 0; border-top: 2px solid var(--ink); }
+    .drug-list li { margin: 0; padding: 9px 12px; background: #fff; border-bottom: 1px solid var(--line); }
+    .drug-list li:hover { background: var(--primary-light); }
+    .drug-list a { color: var(--ink); font-weight: 700; }
+    .drug-list a:hover { color: var(--primary); }
+    .drug-list .entp { color: var(--text-muted); font-size: 13px; margin-left: 10px; }
+
+    /* 바닥글 */
     footer.site-footer {
-      text-align: center; padding: 40px 20px 32px; margin-top: 40px;
-      color: var(--text-muted); font-size: 13px;
-      border-top: 1px solid var(--border); background: #fff;
+      margin-top: 32px; border-top: 1px solid var(--line-strong);
+      background: var(--panel); color: var(--text-muted); font-size: 13px;
     }
-    .site-footer p { margin: 6px 0; }
-    .footer-links a {
-      color: var(--text-muted); margin: 0 10px;
-      font-weight: 500; font-size: 13px;
-    }
-    .footer-links a:hover { color: var(--navy-900); }
-    .footer-brand {
-      font-family: var(--serif); font-weight: 700; font-size: 18px;
-      color: var(--navy-900); margin-bottom: 8px;
-    }
-
-    .nav-toggle {
-      display: none; background: transparent; border: 0;
-      padding: 8px; cursor: pointer; gap: 4px;
-      flex-direction: column; align-items: center; justify-content: center;
-      width: 36px; height: 36px;
-    }
-    .nav-toggle span {
-      display: block; width: 20px; height: 2px; background: var(--navy-900);
-      border-radius: 2px; transition: transform 0.2s, opacity 0.2s;
-    }
-    .nav-toggle.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
-    .nav-toggle.open span:nth-child(2) { opacity: 0; }
-    .nav-toggle.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+    .footer-inner { max-width: 960px; margin: 0 auto; padding: 18px 16px 26px; }
+    .footer-inner p { margin: 4px 0; }
+    .footer-links { margin: 0 0 10px !important; }
+    .footer-links a { color: var(--ink); font-weight: 700; padding: 0 12px; border-left: 1px solid var(--line-strong); }
+    .footer-links a:first-child { padding-left: 0; border-left: 0; }
+    .footer-copy { color: var(--text-light); margin-top: 10px !important; }
 
     @media (max-width: 760px) {
-      .nav-toggle { display: flex; margin-left: auto; }
-      .header-search { min-width: 100%; order: 3; }
-      .site-nav {
-        display: none; width: 100%; flex-direction: column;
-        gap: 0; order: 4; padding-top: 8px; border-top: 1px solid var(--border);
-        margin-top: 8px;
-      }
-      .site-nav.open { display: flex; }
-      .site-nav a { padding: 10px 14px; font-size: 14px; border-bottom: 1px solid var(--border); }
-      .site-nav a:last-child { border-bottom: 0; }
-      main { padding: 20px 16px 40px; }
-      main h1 { font-size: 26px; }
-      main h2 { font-size: 22px; }
-      main dl { grid-template-columns: 80px 1fr; }
+      .header-search { min-width: 100%; order: 3; max-width: none; }
+      .site-nav a { padding: 10px 14px; flex: 1 1 auto; text-align: center; }
+      main { padding: 16px 12px 32px; }
+      main h1, main h2 { font-size: 20px; }
+      main dl { grid-template-columns: 112px 1fr; }
+      main dt, main dd { padding: 8px 10px; }
     }
   </style>
 </head>
@@ -323,31 +303,23 @@ const CF_ANALYTICS_TOKEN = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string |
   <header class="site-header">
     <div class="site-header-inner">
       <a href="/" class="site-logo">medikr</a>
-      <button class="nav-toggle" id="nav-toggle" aria-label="메뉴 열기" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
       <form action="/search/" method="get" class="header-search" role="search">
-        <input type="search" name="q" id="hdr-q" placeholder="약 이름 검색" autocomplete="off" />
+        <input type="search" name="q" id="hdr-q" placeholder="검색어를 입력하세요" autocomplete="off" aria-label="의약품 검색" />
+        <button type="submit">검색</button>
         <ul id="hdr-sug" class="hdr-sug" hidden></ul>
       </form>
-      <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
-        <a href="/search/" class={isActive('/search').trim()}>약 검색</a>
-        <a href="/guide/" class={isActive('/guide').trim()}>복약 가이드</a>
-        <a href="/api/" class={`nav-highlight${isActive('/api')}`}>API</a>
-      </nav>
     </div>
   </header>
+  <div class="site-navbar">
+    <nav class="site-nav" id="site-nav" aria-label="주요 메뉴">
+      <a href="/" class={path === '/' ? 'active' : ''}>홈</a>
+      <a href="/search/" class={isActive('/search').trim()}>의약품 검색</a>
+      <a href="/guide/" class={isActive('/guide').trim()}>복약 가이드</a>
+      <a href="/api/" class={isActive('/api').trim()}>API</a>
+    </nav>
+  </div>
   <script set:html={`
     (function() {
-      const btn = document.getElementById('nav-toggle');
-      const nav = document.getElementById('site-nav');
-      if (btn && nav) {
-        btn.addEventListener('click', function() {
-          const open = nav.classList.toggle('open');
-          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-          btn.classList.toggle('open', open);
-        });
-      }
       // 헤더 검색 자동완성 (lazy load /api/drug-index.json)
       const q = document.getElementById('hdr-q');
       const sug = document.getElementById('hdr-sug');
@@ -383,27 +355,16 @@ const CF_ANALYTICS_TOKEN = import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN as string |
     <slot />
   </main>
   <footer class="site-footer">
-    <p class="footer-brand">medikr</p>
-    <p>출처: 식품의약품안전처, 공공데이터포털 OpenAPI(e약은요, DUR, 낱알식별, 허가정보), 이용허락범위: 제한 없음</p>
-    <p>이 사이트의 정보는 참고용이며 진단이나 처방을 대신하지 않습니다. 복용 전 의사 또는 약사와 상담해 주세요.</p>
-    <p class="footer-links">
-      <a href="/guide/">복약 가이드</a>·
-      <a href="/api/">API</a>·
-      <a href="/contact/">문의하기</a>·
-      <a href="/about/">운영자</a>·
-      <a href="/privacy/">개인정보처리방침</a>·
-      <a href="/terms/">이용약관</a>·
-      <a href="/rss.xml">RSS</a>
-    </p>
-    {(() => {
-      const start = new Date('2026-05-19');
-      const days = Math.floor((Date.now() - start.getTime()) / 86_400_000);
-      return (
-        <p style="margin-top:12px;color:var(--text-light)">
-          Since 2026-05-19 · 운영 {days}일째<span id="stats-wrap"> · 오늘 조회 <span id="stats-today">…</span>회 · 누적 조회 <span id="stats-total">…</span>회</span> · © 2026 medikr.kr
-        </p>
-      );
-    })()}
+    <div class="footer-inner">
+      <p class="footer-links">
+        <a href="/guide/">복약 가이드</a><a href="/api/">API</a><a href="/contact/">문의하기</a><a href="/about/">운영자 정보</a><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="/rss.xml">RSS</a>
+      </p>
+      <p>데이터 출처: 식품의약품안전처, 공공데이터포털 OpenAPI(e약은요, DUR, 낱알식별, 허가정보) / 이용허락범위: 제한 없음</p>
+      <p>본 사이트의 정보는 참고용이며 진단 및 처방을 대신할 수 없습니다. 복용 전 의사 또는 약사와 상담하시기 바랍니다.</p>
+      <p class="footer-copy">
+        © 2026 medikr.kr<span id="stats-wrap"> | 오늘 조회수 <span id="stats-today">-</span> | 전체 조회수 <span id="stats-total">-</span></span>
+      </p>
+    </div>
   </footer>
   <script set:html={`
     (function() {

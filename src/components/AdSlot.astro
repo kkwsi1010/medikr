@@ -9,20 +9,27 @@ const { slot, format = 'auto', fullWidth = true } = Astro.props;
 const CLIENT = import.meta.env.PUBLIC_ADSENSE_CLIENT as string | undefined;
 ---
 {CLIENT && slot && (
-  <ins
-    class="adsbygoogle"
-    style="display:block"
-    data-ad-client={CLIENT}
-    data-ad-slot={slot}
-    data-ad-format={format}
-    data-full-width-responsive={fullWidth ? 'true' : 'false'}
-  ></ins>
-  <script set:html={`(adsbygoogle = window.adsbygoogle || []).push({});`}></script>
+  <div class="ad-box">
+    <ins
+      class="adsbygoogle"
+      style="display:block"
+      data-ad-client={CLIENT}
+      data-ad-slot={slot}
+      data-ad-format={format}
+      data-full-width-responsive={fullWidth ? 'true' : 'false'}
+    ></ins>
+    <script set:html={`(adsbygoogle = window.adsbygoogle || []).push({});`}></script>
+  </div>
 )}
 
 <style is:global>
   /* AdSense 가 unfilled (광고 없음 / 미승인) 응답 시 슬롯 제거, 빈 공간 방지 */
   ins.adsbygoogle[data-ad-status="unfilled"] { display: none !important; }
-  /* 광고 채워진 슬롯만 위/아래 spacing */
-  ins.adsbygoogle[data-ad-status="filled"] { margin: 16px 0; }
+  /* 광고가 채워진 경우에만 상하 여백, 1px 테두리, "광고" 라벨 표시 (채워지기 전에는 장식 없이 폭만 유지) */
+  .ad-box:has(ins.adsbygoogle[data-ad-status="filled"]) { margin: 16px 0; border: 1px solid var(--line); background: #fff; }
+  .ad-box:has(ins.adsbygoogle[data-ad-status="filled"])::before {
+    content: "광고"; display: block; padding: 3px 8px;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+    color: var(--text-muted); font-size: 13px; line-height: 1.4;
+  }
 </style>

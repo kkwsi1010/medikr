@@ -168,6 +168,14 @@ const articleJsonLd = {
     ...(permitInfo?.ITEM_INGR_NAME && { code: { '@type': 'MedicalCode', code: permitInfo.ITEM_INGR_NAME } }),
   },
 };
+// 화면 표시용 날짜: 20261216 → 2026.12.16
+function fmtDate(d?: string | null): string {
+  if (!d || d.length !== 8) return d ?? '';
+  return `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}`;
+}
+// e약은요 상세 설명(효능, 용법, 주의사항 등)이 하나도 없는 약인지. 허가 정보만 있는 약이 여기에 해당한다.
+const hasDetail = !!(drug.efcyQesitm || drug.useMethodQesitm || drug.atpnWarnQesitm || drug.atpnQesitm || drug.intrcQesitm || drug.seQesitm || drug.depositMethodQesitm);
+const nedrugUrl = `https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=${drug.itemSeq}`;
 ---
 <Layout title={`${drug.itemName} 효능·부작용·용법`} description={metaDesc} ogImage={imageSrc}>
   <script type="application/ld+json" set:html={JSON.stringify(articleJsonLd)} />
@@ -175,33 +183,48 @@ const articleJsonLd = {
 
   <nav class="crumb" aria-label="breadcrumb">
     <a href="/">홈</a>
-    <span>›</span>
-    <a href="/search/">의약품</a>
-    <span>›</span>
+    <span>&gt;</span>
+    <a href="/search/">의약품 검색</a>
+    <span>&gt;</span>
     <span class="cur">{drug.itemName}</span>
   </nav>
 
   <article>
     <h1>{drug.itemName}</h1>
     {permitInfo?.ITEM_ENG_NAME && (
-      <p class="eng-name" style="color:var(--text-muted);font-size:14px;font-style:italic;margin:-6px 0 4px">
-        {permitInfo.ITEM_ENG_NAME}
+      <p class="eng-name">{permitInfo.ITEM_ENG_NAME}</p>
+    )}
+
+    <section>
+      <h3>기본 정보</h3>
+      <div class="basic-body">
+        {imageSrc && (
+          <img src={imageSrc} alt={`${drug.itemName} 이미지`} loading="lazy" class="drug-photo" />
+        )}
+        <dl>
+          {drug.entpName && (<><dt>업체명</dt><dd>{drug.entpName}</dd></>)}
+          <dt>품목기준코드</dt><dd>{drug.itemSeq}</dd>
+          {permitInfo?.PRDUCT_PRMISN_NO && (<><dt>허가번호</dt><dd>{permitInfo.PRDUCT_PRMISN_NO}</dd></>)}
+          {permitInfo?.ITEM_PERMIT_DATE && (<><dt>허가일자</dt><dd>{fmtDate(permitInfo.ITEM_PERMIT_DATE)}</dd></>)}
+          {(permitInfo?.SPCLTY_PBLC || pill?.ETC_OTC_NAME) && (<><dt>구분</dt><dd>{permitInfo?.SPCLTY_PBLC || pill?.ETC_OTC_NAME}</dd></>)}
+          {permitInfo?.PRDUCT_TYPE && (<><dt>제품 유형</dt><dd>{permitInfo.PRDUCT_TYPE}</dd></>)}
+          {permitInfo?.ITEM_INGR_NAME && (<><dt>주성분</dt><dd>{permitInfo.ITEM_INGR_NAME}</dd></>)}
+          {pill?.CLASS_NAME && (<><dt>약효 분류</dt><dd>{pill.CLASS_NAME}</dd></>)}
+          {pill?.FORM_CODE_NAME && (<><dt>제형</dt><dd>{pill.FORM_CODE_NAME}</dd></>)}
+        </dl>
+      </div>
+      <div class="action-row">
+        <FavoriteButton itemSeq={drug.itemSeq} itemName={drug.itemName} />
+      </div>
+    </section>
+
+    {!hasDetail && (
+      <p class="notice">
+        이 의약품은 효능·효과, 용법·용량, 주의사항 정보가 제공되지 않습니다. 전체 내용은 <a href={nedrugUrl} rel="noopener" target="_blank">의약품안전나라 원문</a>에서 확인할 수 있습니다.
       </p>
     )}
-    <p style="color:var(--text-muted);font-size:14px">
-      {drug.entpName} · 품목코드 <code>{drug.itemSeq}</code>
-      {permitInfo?.PRDUCT_PRMISN_NO && <> · 허가번호 <code>{permitInfo.PRDUCT_PRMISN_NO}</code></>}
-    </p>
 
-    <div class="action-row">
-      <FavoriteButton itemSeq={drug.itemSeq} itemName={drug.itemName} />
-    </div>
-
-    {imageSrc && (
-      <img src={imageSrc} alt={`${drug.itemName} 이미지`} loading="lazy" class="drug-photo" />
-    )}
-
-    {pill && (
+    {pill && (pill.DRUG_SHAPE || pillColor || pill.PRINT_FRONT || pill.PRINT_BACK) && (
       <section>
         <h3>외형 정보</h3>
         <dl>
@@ -213,27 +236,23 @@ const articleJsonLd = {
               <dd>{[pill.PRINT_FRONT, pill.PRINT_BACK].filter(Boolean).join(' / ')}</dd>
             </>
           )}
-          {pill.CLASS_NAME && (<><dt>약효 분류</dt><dd>{pill.CLASS_NAME}</dd></>)}
-          {pill.ETC_OTC_NAME && (<><dt>구분</dt><dd>{pill.ETC_OTC_NAME}</dd></>)}
-          {pill.FORM_CODE_NAME && (<><dt>제형</dt><dd>{pill.FORM_CODE_NAME}</dd></>)}
         </dl>
       </section>
     )}
 
-    {drug.efcyQesitm && (<section><h3>효능·효과</h3><p>{compact(drug.efcyQesitm)}</p></section>)}
-    {drug.useMethodQesitm && (<section><h3>사용법</h3><p>{compact(drug.useMethodQesitm)}</p></section>)}
-    {drug.atpnWarnQesitm && (<section><h3>사전 경고</h3><p>{compact(drug.atpnWarnQesitm)}</p></section>)}
-    {drug.atpnQesitm && (<section><h3>주의사항</h3><p>{compact(drug.atpnQesitm)}</p></section>)}
-    {drug.intrcQesitm && (<section><h3>상호작용</h3><p>{compact(drug.intrcQesitm)}</p></section>)}
-
-    {drug.seQesitm && (<section><h3>부작용</h3><p>{compact(drug.seQesitm)}</p></section>)}
-    {drug.depositMethodQesitm && (<section><h3>보관 방법</h3><p>{compact(drug.depositMethodQesitm)}</p></section>)}
+    {drug.efcyQesitm && (<section><h3>효능·효과</h3><p class="pre-wrap">{compact(drug.efcyQesitm)}</p></section>)}
+    {drug.useMethodQesitm && (<section><h3>용법·용량</h3><p class="pre-wrap">{compact(drug.useMethodQesitm)}</p></section>)}
+    {drug.atpnWarnQesitm && (<section><h3>경고</h3><p class="pre-wrap">{compact(drug.atpnWarnQesitm)}</p></section>)}
+    {drug.atpnQesitm && (<section><h3>사용상 주의사항</h3><p class="pre-wrap">{compact(drug.atpnQesitm)}</p></section>)}
+    {drug.intrcQesitm && (<section><h3>상호작용</h3><p class="pre-wrap">{compact(drug.intrcQesitm)}</p></section>)}
+    {drug.seQesitm && (<section><h3>부작용</h3><p class="pre-wrap">{compact(drug.seQesitm)}</p></section>)}
+    {drug.depositMethodQesitm && (<section><h3>보관 방법</h3><p class="pre-wrap">{compact(drug.depositMethodQesitm)}</p></section>)}
 
     <section id="taboo-section" style="display:none">
       <h3 id="taboo-title">병용금기</h3>
       <ul id="taboo-list"></ul>
-      <p id="taboo-more" style="color:var(--text-muted);font-size:13px"></p>
-      <button type="button" id="taboo-retry" style="display:none;margin-top:8px;padding:6px 12px;font-size:13px;cursor:pointer">다시 시도</button>
+      <p id="taboo-more" class="taboo-more"></p>
+      <button type="button" id="taboo-retry" class="btn" style="display:none">다시 시도</button>
     </section>
     <script set:html={`
       (function(){
@@ -247,7 +266,7 @@ const articleJsonLd = {
           // 불러오지 못한 것을 '병용금기 없음'처럼 숨기지 않는다(약의 안전 정보).
           ul.innerHTML = '';
           title.textContent = '병용금기';
-          more.textContent = '병용금기 정보를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.';
+          more.textContent = '병용금기 정보 불러오기에 실패했습니다. 잠시 후 다시 시도해 주세요.';
           retry.style.display = '';
           sec.style.display = '';
         }
@@ -305,22 +324,10 @@ const articleJsonLd = {
       })();
     `} />
 
-    {permitInfo && (
-      <section>
-        <h3>허가 정보</h3>
-        <dl>
-          {permitInfo.ITEM_PERMIT_DATE && (<><dt>허가일자</dt><dd>{permitInfo.ITEM_PERMIT_DATE}</dd></>)}
-          {permitInfo.SPCLTY_PBLC && (<><dt>구분</dt><dd>{permitInfo.SPCLTY_PBLC}</dd></>)}
-          {permitInfo.PRDUCT_TYPE && (<><dt>제품 유형</dt><dd>{permitInfo.PRDUCT_TYPE}</dd></>)}
-          {permitInfo.ITEM_INGR_NAME && (<><dt>주성분</dt><dd>{permitInfo.ITEM_INGR_NAME}</dd></>)}
-        </dl>
-      </section>
-    )}
-
     <ShareButtons title={drug.itemName} url={new URL(Astro.url.pathname, Astro.site).href} />
 
     {(sameIngredient.length > 0 || sameClass.length > 0 || sameEntp.length > 0) && (
-      <section class="related-section">
+      <section>
         <h3>관련 의약품</h3>
         {sameIngredient.length > 0 && (
           <div class="rel-block">
@@ -355,57 +362,46 @@ const articleJsonLd = {
       </section>
     )}
 
-    <section class="src-box">
-      <h3>자료 출처</h3>
+    <section>
+      <h3>출처</h3>
       <ul>
         {(drug.efcyQesitm || drug.useMethodQesitm) && <li>식품의약품안전처 의약품개요정보(e약은요)</li>}
         {pill && <li>식품의약품안전처 의약품 낱알식별 정보</li>}
         {permitInfo && <li>식품의약품안전처 의약품 제품 허가정보</li>}
-        <li>식품의약품안전처 의약품안전사용서비스(DUR) 병용금기 정보(페이지를 열 때 조회)</li>
+        <li>식품의약품안전처 의약품안전사용서비스(DUR) 병용금기 정보(페이지 접속 시 조회)</li>
       </ul>
-      <p>공공데이터포털 OpenAPI로 받은 자료입니다(이용허락범위: 제한 없음). 이 사이트는 식약처가 운영하는 사이트가 아닙니다.</p>
-      <p><a href={`https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=${drug.itemSeq}`} rel="noopener" target="_blank">의약품안전나라에서 이 약의 원문 보기</a></p>
+      <p>공공데이터포털 OpenAPI 제공 자료입니다(이용허락범위: 제한 없음). 본 사이트는 식품의약품안전처가 운영하는 사이트가 아닙니다.</p>
+      <p><a href={nedrugUrl} rel="noopener" target="_blank">의약품안전나라 원문 보기</a></p>
     </section>
   </article>
 </Layout>
 
 <style>
-  .crumb {
-    font-size: 13px; color: var(--text-muted); margin-bottom: 12px;
-    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
-  }
-  .crumb a { color: var(--text-muted); }
-  .crumb a:hover { color: var(--navy-900); }
-  .crumb .cur { color: var(--navy-900); font-weight: 600; }
-  .action-row { margin: 12px 0; display: flex; gap: 8px; flex-wrap: wrap; }
-  .link-row { margin-top: 12px; }
-  .link-row a {
-    display: inline-block; padding: 8px 14px; background: var(--navy-900);
-    color: #fff; border-radius: 6px; font-size: 13px; font-weight: 600;
-  }
-  .link-row a:hover { background: var(--accent); color: #fff; text-decoration: none; }
-  .related-section { background: var(--bg-muted) !important; }
-  .rel-block { margin-bottom: 18px; }
+  .eng-name { margin: -8px 0 14px; font-size: 14px; color: var(--text-muted); }
+  .basic-body { display: flex; gap: 16px; align-items: flex-start; }
+  .basic-body .drug-photo { width: 200px; max-width: 40%; height: auto; margin: 0; flex-shrink: 0; }
+  .basic-body dl { flex: 1; min-width: 0; }
+  .action-row { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .notice { margin: 0 0 16px; }
+  .taboo-more { margin: 8px 0; font-size: 13px; color: var(--text-muted); }
+  .taboo-more:empty { display: none; }
+  .rel-block { margin-bottom: 16px; }
   .rel-block:last-child { margin-bottom: 0; }
-  .rel-block h4 {
-    font-size: 14px; font-weight: 700; color: var(--text-muted);
-    margin: 0 0 8px; letter-spacing: 0.02em;
-  }
+  .rel-block h4 { font-size: 14px; font-weight: 700; color: var(--ink); margin: 0 0 6px; }
   .rel-list {
     list-style: none; padding: 0; margin: 0;
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 4px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    border-top: 1px solid var(--line); border-left: 1px solid var(--line);
   }
   .rel-list li {
-    padding: 8px 12px; background: #fff; border: 1px solid var(--border);
-    border-radius: 6px; font-size: 13px;
+    margin: 0; padding: 7px 10px; font-size: 14px;
+    border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
   }
-  .rel-list a { color: var(--navy-900); font-weight: 500; }
-  .qa-match { background: #fffbeb !important; border-color: var(--accent-light) !important; }
-  .qa-match h3 { color: var(--navy-900); }
-  .qa-list { list-style: none; padding: 0; margin: 0; }
-  .qa-list li { padding: 12px 14px; background: #fff; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 6px; }
-  .qa-list a { color: var(--navy-900); }
-  .qa-list strong { font-weight: 600; font-size: 14px; }
-  .qa-list p { margin: 4px 0 0; color: var(--text-muted); font-size: 13px; line-height: 1.5; }
+  .rel-list a { color: var(--ink); }
+  .rel-list a:hover { color: var(--primary); }
+  @media (max-width: 600px) {
+    .basic-body { flex-direction: column; }
+    .basic-body .drug-photo { width: 160px; max-width: 100%; }
+    .basic-body dl { width: 100%; }
+  }
 </style>
