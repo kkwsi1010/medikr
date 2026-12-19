@@ -4,7 +4,6 @@ export const prerender = false;
 
 import Layout from '../../layouts/Layout.astro';
 import FavoriteButton from '../../components/FavoriteButton.astro';
-import ShareButtons from '../../components/ShareButtons.astro';
 import { getEasyDrug, getPillIdent, getDrugPermit } from '../../lib/mfds';
 // 성분 관련약 색인 (작음 0.4MB). 이름/상세/업체·분류 관련약은 D1(tb_drug_cache)에서 조회.
 import ingredientIdx from '../../data/ingredient-idx.json';
@@ -323,8 +322,6 @@ const nedrugUrl = `https://nedrug.mfds.go.kr/pbp/CCBBB01/getItemDetail?itemSeq=$
         load();
       })();
     `} />
-
-    <ShareButtons title={drug.itemName} url={new URL(Astro.url.pathname, Astro.site).href} />
 
     {(sameIngredient.length > 0 || sameClass.length > 0 || sameEntp.length > 0) && (
       <section>
